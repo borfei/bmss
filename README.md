@@ -8,6 +8,7 @@ Adds support to BlueMap for acquiring skins from custom skin provider plugins, a
 
 - [What is this?](#what-is-this)
 - [Supported custom skin providers](#supported-custom-skin-providers)
+- [Managing preferences](#managing-preferences)
 - [How do I install this on my Minecraft server?](#how-do-i-install-this-on-my-minecraft-server)
 	- [Prerequisites](#prerequisites)
 	- [Installation](#installation)
@@ -37,6 +38,12 @@ Player heads are generated in the exact same way as BlueMap's native player head
 ※ The use of these plugins is _not_ required — BlueMapSkinSupport will work even without them, if you have some reason to want to do so.
 
 By default, Mojang username-to-UUID lookup remains the primary source. If it does not return a usable skin, fallback providers are tried in the order configured by `skinProviderFallbackOrder` in `config.yml` (Ely.by, SkinsRestorer, then Geyser by default). Within the Geyser fallback, linked accounts are checked first; if no linked skin is available, Floodgate's API is used to look up the connected Bedrock player's XUID. A converted Bedrock skin must be available through Geyser's Global API.
+
+---
+
+## Managing preferences
+
+After editing `plugins/BlueMapSkinSupport/config.yml`, run `/bmss reload` to reload the plugin's preferences without restarting the server. This command requires the `bluemapskinsupport.reload` permission, which is granted to operators by default. The command prefix is configurable using the `prefix` preference (supports `&` color codes). The reload confirmation is stored in `plugins/BlueMapSkinSupport/messages.yml` and can be customized there.
 
 ---
 

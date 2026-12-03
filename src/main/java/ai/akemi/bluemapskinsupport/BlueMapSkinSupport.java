@@ -28,7 +28,11 @@ import java.util.UUID;
 import javax.imageio.ImageIO;
 
 // Bukkit
+import org.bukkit.ChatColor;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -49,6 +53,7 @@ import org.geysermc.floodgate.api.player.FloodgatePlayer;
 
 public class BlueMapSkinSupport extends JavaPlugin {
 	private FileConfiguration preferences;
+	private FileConfiguration messages;
 	private List<String> skinProviderFallbackOrder = List.of();
 
 	private SkinsRestorer skinsRestorerAPI; // SkinsRestorer 15.x
@@ -63,14 +68,43 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	}
 
 	@Override
+	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+		if (!command.getName().equalsIgnoreCase("bmss")) {
+			return false;
+		}
+		if (args.length != 1 || !args[0].equalsIgnoreCase("reload")) {
+			sendCommandMessage(sender, "Usage: /" + label + " reload");
+			return true;
+		}
+
+		reloadConfig();
+		initialisePreferences();
+		initialiseMessages();
+		String reloadSuccessMessage = messages.getString("reload-success");
+		if (reloadSuccessMessage == null) {
+			getLogger().severe("Missing reload-success message in messages.yml.");
+			sendCommandMessage(sender, "Could not load the reload confirmation from messages.yml.");
+			return true;
+		}
+		sendCommandMessage(sender, reloadSuccessMessage);
+		return true;
+	}
+
+	private void sendCommandMessage(CommandSender sender, String message) {
+		String prefix = preferences.getString("prefix", "");
+		sender.sendMessage(ChatColor.translateAlternateColorCodes('&', prefix + message));
+	}
+
+	@Override
 	public void onEnable() {
 		getLogger().info("BMSS - BlueMapSkinSupport");
 		getLogger().info("(c) 2021-2026 BlueMapSkinSupport contributors");
 		getLogger().info("Version " + this.getDescription().getVersion());
 		getLogger().info(this.getDescription().getWebsite());
 
-		// Initialise preferences
+		// Initialise preferences and message
 		initialisePreferences();
+		initialiseMessages();
 
 		// Get BlueMapAPI instance upon initialisation callback
 		BlueMapAPI.onEnable(blueMapAPIInstance -> {
@@ -115,6 +149,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		preferences = getConfig();
 
 		// Define default preference values
+		preferences.addDefault("prefix", "&8[&bBMSS&8] &r");
 		preferences.addDefault("skinProviderFallbackOrder", List.of("Ely.by", "SkinsRestorer", "Geyser"));
 		preferences.addDefault("verboseLogging", false);
 
@@ -135,6 +170,14 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		saveConfig();
 
 		getLogger().info("Preferences initialisation complete!");
+	}
+
+	private void initialiseMessages() {
+		File messagesFile = new File(getDataFolder(), "messages.yml");
+		if (!messagesFile.exists()) {
+			saveResource("messages.yml", false);
+		}
+		messages = YamlConfiguration.loadConfiguration(messagesFile);
 	}
 
 	private List<String> readSkinProviderFallbackOrder() {

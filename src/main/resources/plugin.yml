@@ -8,6 +8,15 @@ author: Karen/あけみ (akemin_dayo), Feive Gian Borcillo (borfei)
 website: https://github.com/borfei/bmss
 main: ai.akemi.bluemapskinsupport.BlueMapSkinSupport
 database: false
+commands:
+  bmss:
+    description: Manage BlueMapSkinSupport.
+    usage: /<command> reload
+    permission: bluemapskinsupport.reload
+permissions:
+  bluemapskinsupport.reload:
+    description: Allows reloading BlueMapSkinSupport preferences.
+    default: op
 depend:
   - BlueMap
 softdepend:

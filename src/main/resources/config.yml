@@ -4,6 +4,9 @@
 #     Enable this if you want more detailed log output, which can be useful for diagnosing issues.
 #     (Or if you're just curious how the plugin works!)
 # ---
+# prefix
+#     Prefix added to command messages. Supports Bukkit color codes using '&'; set it to an empty string to disable it.
+# ---
 # skinProviderFallbackOrder
 #     The order in which custom skin providers are tried when Mojang does not return a usable skin.
 #     Supported values are Ely.by, SkinsRestorer, and Geyser. Names are case-insensitive; remove an entry to skip that provider.
@@ -14,6 +17,8 @@
 #     Please do not change this value, as it is used to track changes made to the configuration file format.
 
 verboseLogging: false
+
+prefix: "&8[&bBMSS&8] &r"
 
 skinProviderFallbackOrder:
   - Ely.by
