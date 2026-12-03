@@ -4,7 +4,7 @@
 
 	<groupId>ai.akemi</groupId>
 	<artifactId>BlueMapSkinSupport</artifactId>
-	<version>3.0</version>
+	<version>4.0</version>
 
 	<properties>
 		<maven.compiler.release>25</maven.compiler.release>
@@ -48,11 +48,6 @@
 			<artifactId>BlueMapAPI</artifactId>
 			<version>v2.3.0</version>
 			<scope>provided</scope>
-		</dependency>
-		<dependency>
-			<groupId>com.github.Nan1t</groupId>
-			<artifactId>Custom-Skins-Manager</artifactId>
-			<version>61945ced6b</version>
 		</dependency>
 		<dependency>
 			<groupId>commons-io</groupId>

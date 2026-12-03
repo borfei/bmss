@@ -28,12 +28,14 @@ Player heads are generated in the exact same way as BlueMap's native player head
 
 ---
 
-## Supported custom skin provider plugins
+## Supported custom skin providers
 
-* [SkinsRestorer / SkinsRestorerX 15.x and higher, or 14.x (※ minimum 14.1)](https://github.com/SkinsRestorer/SkinsRestorerX/releases) (※ recommended)
-* [CustomSkinsManager](https://github.com/Nan1t/Custom-Skins-Manager/releases) (※ deprecated, project was abandoned — support was added for this plugin only because someone requested it anyway, as I personally have always used SkinsRestorerX)
+* [Ely.by Skins System](https://docs.ely.by/en/skins-system.html)
+* [SkinsRestorer 15.x and higher, or 14.x (※ minimum 14.1)](https://github.com/SkinsRestorer/SkinsRestorer/releases) (※ recommended)
 
 ※ The use of these plugins is _not_ required — BlueMapSkinSupport will work even without them, if you have some reason to want to do so.
+
+By default, Mojang username-to-UUID lookup remains the primary source. If it does not return a usable skin, fallback providers are tried in the order configured by `skinProviderFallbackOrder` in `config.yml` (Ely.by, then SkinsRestorer by default).
 
 ---
 

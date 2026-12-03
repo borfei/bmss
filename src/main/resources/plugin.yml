@@ -1,13 +1,14 @@
+api: []
+api-version: '1.13'
 name: BlueMapSkinSupport
 version: ${project.version}
 description: Adds support to BlueMap for acquiring skins from custom skin provider plugins, as well as offline-mode servers.
 load: POSTWORLD
-author: Karen/あけみ (akemin_dayo)
-website: https://github.com/akemin-dayo/BlueMapSkinSupport
+author: Karen/あけみ (akemin_dayo), Feive Gian Borcillo (borfei)
+website: https://github.com/borfei/bmss
 main: ai.akemi.bluemapskinsupport.BlueMapSkinSupport
 database: false
 depend:
   - BlueMap
 softdepend:
   - SkinsRestorer
-  - CustomSkinsManager
