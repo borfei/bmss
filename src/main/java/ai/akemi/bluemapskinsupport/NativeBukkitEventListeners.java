@@ -7,13 +7,16 @@ import org.bukkit.event.player.PlayerJoinEvent;
 public class NativeBukkitEventListeners implements Listener {
 	private final BlueMapSkinSupport blueMapSkinSupport;
 
-	public NativeBukkitEventListeners(BlueMapSkinSupport sharedClassInstance) {
-		blueMapSkinSupport = sharedClassInstance;
+	public NativeBukkitEventListeners(BlueMapSkinSupport blueMapSkinSupport) {
+		this.blueMapSkinSupport = blueMapSkinSupport;
 	}
 
 	@EventHandler
 	public void onPlayerJoinEvent(PlayerJoinEvent event) {
-		blueMapSkinSupport.getLogger().info(event.getPlayer().getName() + " joined the server! Calling writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback()…");
+		blueMapSkinSupport.getLogger().info(
+			event.getPlayer().getName()
+				+ " joined the server! Calling writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback()…"
+		);
 		blueMapSkinSupport.writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback(event.getPlayer());
 	}
 }

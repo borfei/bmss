@@ -1,12 +1,5 @@
 package ai.akemi.bluemapskinsupport;
 
-import org.apache.commons.io.IOUtils;
-
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.JSONValue;
-import org.json.simple.parser.ParseException;
-
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -25,9 +18,15 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+
 import javax.imageio.ImageIO;
 
-// Bukkit
+import org.apache.commons.io.IOUtils;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.JSONValue;
+import org.json.simple.parser.ParseException;
+
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -118,7 +117,10 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			// SkinsRestorer 15.x
 			skinsRestorerAPI = SkinsRestorerProvider.get();
 			if (!VersionProvider.isCompatibleWith("15")) {
-				getLogger().warning("The version of SkinsRestorer that is currently installed (" + VersionProvider.getVersionInfo() + ") is not fully supported! BlueMapSkinSupport may or may not work correctly on this version.");
+				getLogger().warning(
+					"The version of SkinsRestorer that is currently installed (" + VersionProvider.getVersionInfo()
+						+ ") is not fully supported! BlueMapSkinSupport may or may not work correctly on this version."
+				);
 			}
 		}
 
@@ -197,7 +199,10 @@ public class BlueMapSkinSupport extends JavaPlugin {
 
 			String provider = providerName.trim().toLowerCase(Locale.ROOT);
 			if (!provider.equals("ely.by") && !provider.equals("skinsrestorer") && !provider.equals("geyser")) {
-				getLogger().warning("Ignoring unsupported skin provider '" + providerName + "' in skinProviderFallbackOrder. Supported providers: Ely.by, SkinsRestorer, Geyser");
+				getLogger().warning(
+					"Ignoring unsupported skin provider '" + providerName
+						+ "' in skinProviderFallbackOrder. Supported providers: Ely.by, SkinsRestorer, Geyser"
+				);
 				continue;
 			}
 			if (!seenProviders.add(provider)) {
@@ -216,7 +221,6 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	}
 
 	public boolean doesPlayerHaveCustomSkinSetViaSkinsRestorer(Player targetPlayer) {
-		// SkinsRestorer 15.x
 		return getSkinsRestorerAPI().getPlayerStorage().getSkinIdOfPlayer(targetPlayer.getUniqueId()).isPresent();
 	}
 
@@ -229,13 +233,19 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				playerUUID = targetPlayer.getUniqueId();
 				playerUUIDString = playerUUID.toString();
 			} catch (NullPointerException e) {
-				getLogger().severe("targetPlayer is null! This usually happens when a player joins and leaves quickly within 120 ticks (~6 seconds at 20 TPS).");
+				getLogger().severe(
+					"targetPlayer is null! This usually happens when a player joins and leaves quickly within "
+						+ "120 ticks (~6 seconds at 20 TPS)."
+				);
 				e.printStackTrace();
 				return;
 			}
 
 			if (getServer().getPlayer(playerUUID) == null) {
-				getLogger().severe("Underlying true Player for targetPlayer is null! This usually happens when a player joins and leaves quickly within 120 ticks (~6 seconds at 20 TPS).");
+				getLogger().severe(
+					"Underlying true Player for targetPlayer is null! This usually happens when a player joins and "
+						+ "leaves quickly within 120 ticks (~6 seconds at 20 TPS)."
+				);
 				return;
 			}
 
@@ -245,18 +255,27 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			String skinTextureURL = null;
 			if (effectiveDerivedUUID != null) {
 				logInfo("Native Mojang UUID for " + targetPlayer.getName() + " is " + effectiveDerivedUUID + "!");
-				logInfo("Processing true composited 8x8@1x head+head2 image for " + targetPlayer.getName() + " with player UUID " + playerUUIDString + " using effective derived Mojang UUID " + effectiveDerivedUUID + "…");
+				logInfo(
+					"Processing true composited 8x8@1x head+head2 image for " + targetPlayer.getName()
+						+ " with player UUID " + playerUUIDString + " using effective derived Mojang UUID "
+						+ effectiveDerivedUUID + "…"
+				);
 				skinTextureURL = deriveSkinTextureURLStringFromMojangUUID(effectiveDerivedUUID);
 			}
 			if (skinTextureURL == null) {
-				logInfo("Mojang did not provide a skin for " + targetPlayer.getName() + "; trying configured fallback providers in order: " + String.join(", ", skinProviderFallbackOrder) + ".");
+				logInfo(
+					"Mojang did not provide a skin for " + targetPlayer.getName()
+						+ "; trying configured fallback providers in order: "
+						+ String.join(", ", skinProviderFallbackOrder) + "."
+				);
 				skinTextureURL = deriveSkinTextureURLStringFromCustomProviders(targetPlayer, playerUUID);
 			}
 			if (skinTextureURL == null) {
 				getLogger().warning("No Mojang or fallback provider skin could be found for " + targetPlayer.getName() + ".");
 				return;
 			}
-			BufferedImage headImage = compositeUnifiedPlayerHeadTextureViaHeadAndHead2ForSkinTextureURLString(skinTextureURL);
+			BufferedImage headImage =
+				compositeUnifiedPlayerHeadTextureViaHeadAndHead2ForSkinTextureURLString(skinTextureURL);
 			if (headImage != null) {
 				writeFinalCompositedHeadImageToDiskForPlayerUUID(headImage, playerUUIDString);
 			}
@@ -395,14 +414,18 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			if (!doesPlayerHaveCustomSkinSetViaSkinsRestorer(targetPlayer)) {
 				return null;
 			}
-			Optional<SkinProperty> skinsRestorerSkin = getSkinsRestorerAPI().getPlayerStorage().getSkinForPlayer(playerUUID, targetPlayer.getName());
+			Optional<SkinProperty> skinsRestorerSkin = getSkinsRestorerAPI().getPlayerStorage()
+				.getSkinForPlayer(playerUUID, targetPlayer.getName());
 			if (skinsRestorerSkin.isEmpty()) {
 				getLogger().warning("SkinsRestorer did not return skin data for " + targetPlayer.getName() + ".");
 				return null;
 			}
 			return deriveSkinTextureURLStringFromBase64Blob(skinsRestorerSkin.get().getValue());
 		} catch (Exception e) {
-			getLogger().warning("An error occurred while attempting to acquire the SkinsRestorer skin data for " + targetPlayer.getName() + "'s fallback skin.");
+			getLogger().warning(
+				"An error occurred while attempting to acquire the SkinsRestorer skin data for "
+					+ targetPlayer.getName() + "'s fallback skin."
+			);
 			e.printStackTrace();
 			return null;
 		}
@@ -411,7 +434,9 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	private String deriveSkinTextureURLStringFromElyByUsername(String username) {
 		HttpURLConnection connection = null;
 		try {
-			connection = (HttpURLConnection) URI.create("https://skinsystem.ely.by/profile/" + username + "?unsigned=false").toURL().openConnection();
+			connection = (HttpURLConnection) URI.create(
+				"https://skinsystem.ely.by/profile/" + username + "?unsigned=false"
+			).toURL().openConnection();
 			connection.setConnectTimeout(10000);
 			connection.setReadTimeout(10000);
 			int responseCode = connection.getResponseCode();
@@ -483,13 +508,17 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				return null;
 			}
 			Object skinValue = skinJSONTexturesDict.get("SKIN");
-			if (!(skinValue instanceof JSONObject skinJSONSkinElement) || !(skinJSONSkinElement.get("url") instanceof String skinTextureURL)) {
+			if (!(skinValue instanceof JSONObject skinJSONSkinElement)
+				|| !(skinJSONSkinElement.get("url") instanceof String skinTextureURL)) {
 				logInfo("A skin provider returned no skin texture.");
 				return null;
 			}
 			return skinTextureURL;
 		} catch (ParseException e) {
-			getLogger().warning("A JSON parser error occurred while attempting to parse the skin's JSON data in order to derive the skinTextureURL. This usually happens when the player does not have a native Mojang skin set at all.");
+			getLogger().warning(
+				"A JSON parser error occurred while attempting to parse the skin's JSON data in order to derive "
+					+ "the skinTextureURL. This usually happens when the player does not have a native Mojang skin set at all."
+			);
 			e.printStackTrace();
 		} catch (IllegalArgumentException e) {
 			getLogger().warning("A skin provider returned invalid base64 texture data.");
@@ -501,15 +530,17 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	public String deriveMojangUUIDFromMojangUsername(String mojangUsername) {
 		try {
 			logInfo("Deriving Mojang UUID for the username " + mojangUsername + "…");
-			String userProfileAPIURL;
-			try (InputStream response = URI.create("https://api.mojang.com/users/profiles/minecraft/" + mojangUsername).toURL().openStream()) {
-				userProfileAPIURL = IOUtils.toString(response, StandardCharsets.UTF_8);
+			String userProfileAPIResponse;
+			try (InputStream response = URI.create(
+				"https://api.mojang.com/users/profiles/minecraft/" + mojangUsername
+			).toURL().openStream()) {
+				userProfileAPIResponse = IOUtils.toString(response, StandardCharsets.UTF_8);
 			}
-			if (userProfileAPIURL.isBlank()) {
+			if (userProfileAPIResponse.isBlank()) {
 				logInfo("Mojang has no profile for username " + mojangUsername + ".");
 				return null;
 			}
-			JSONObject userProfileJSON = (JSONObject)JSONValue.parseWithException(userProfileAPIURL);
+			JSONObject userProfileJSON = (JSONObject) JSONValue.parseWithException(userProfileAPIResponse);
 			Object id = userProfileJSON == null ? null : userProfileJSON.get("id");
 			if (id == null) {
 				logInfo("Mojang returned no UUID for username " + mojangUsername + ".");
@@ -519,13 +550,24 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			logInfo("Mojang UUID for Mojang username " + mojangUsername + " is " + derivedMojangUUID + "!");
 			return derivedMojangUUID;
 		} catch (ParseException e) {
-			getLogger().warning("An JSON parser error occurred while attempting to parse the Mojang user profile API response for " + mojangUsername + "! This usually happens when the specified username is not a valid Mojang username, or the Mojang API is inaccessible or down.");
+			getLogger().warning(
+				"An JSON parser error occurred while attempting to parse the Mojang user profile API response for "
+					+ mojangUsername
+					+ "! This usually happens when the specified username is not a valid Mojang username, or the Mojang API is inaccessible or down."
+			);
 			e.printStackTrace();
 		} catch (MalformedURLException e) {
-			getLogger().warning("An invalid API request URL was somehow derived for " + mojangUsername + "'s user profile! This should never happen.");
+			getLogger().warning(
+				"An invalid API request URL was somehow derived for " + mojangUsername
+					+ "'s user profile! This should never happen."
+			);
 			e.printStackTrace();
 		} catch (IOException e) {
-			getLogger().warning("A network error occurred while attempting to receive a response from the Mojang user profile API in order to derive the Mojang UUID for the username " + mojangUsername + "! This usually happens when the specified username is not a valid Mojang username, or the Mojang API is inaccessible or down.");
+			getLogger().warning(
+				"A network error occurred while attempting to receive a response from the Mojang user profile API "
+					+ "in order to derive the Mojang UUID for the username " + mojangUsername
+					+ "! This usually happens when the specified username is not a valid Mojang username, or the Mojang API is inaccessible or down."
+			);
 			e.printStackTrace();
 		}
 		return null;
@@ -535,16 +577,21 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		try {
 			logInfo("Deriving skinTextureURL for Mojang UUID " + mojangUUID + " via Mojang session API response…");
 			String mojangSessionAPIResponse;
-			try (InputStream response = URI.create("https://sessionserver.mojang.com/session/minecraft/profile/" + mojangUUID).toURL().openStream()) {
+			try (InputStream response = URI.create(
+				"https://sessionserver.mojang.com/session/minecraft/profile/" + mojangUUID
+			).toURL().openStream()) {
 				mojangSessionAPIResponse = IOUtils.toString(response, StandardCharsets.UTF_8);
 			}
 			Object parsedResponse = JSONValue.parseWithException(mojangSessionAPIResponse);
-			if (!(parsedResponse instanceof JSONObject mojangJSONRoot) || !(mojangJSONRoot.get("properties") instanceof JSONArray properties)) {
+			if (!(parsedResponse instanceof JSONObject mojangJSONRoot)
+				|| !(mojangJSONRoot.get("properties") instanceof JSONArray properties)) {
 				logInfo("Mojang returned no skin properties for UUID " + mojangUUID + ".");
 				return null;
 			}
 			for (Object propertyValue : properties) {
-				if (!(propertyValue instanceof JSONObject property) || !"textures".equals(property.get("name")) || !(property.get("value") instanceof String texturesBase64)) {
+				if (!(propertyValue instanceof JSONObject property)
+					|| !"textures".equals(property.get("name"))
+					|| !(property.get("value") instanceof String texturesBase64)) {
 					continue;
 				}
 				logInfo("mojangSkinBase64Blob for Mojang UUID " + mojangUUID + " is " + texturesBase64);
@@ -554,10 +601,16 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			}
 			logInfo("Mojang returned no textures property for UUID " + mojangUUID + ".");
 		} catch (ParseException e) {
-			getLogger().warning("A JSON parser error occurred while attempting to parse the Mojang session API response for the Mojang UUID " + mojangUUID + " in order to derive the skinTextureURL!");
+			getLogger().warning(
+				"A JSON parser error occurred while attempting to parse the Mojang session API response for the "
+					+ "Mojang UUID " + mojangUUID + " in order to derive the skinTextureURL!"
+			);
 			e.printStackTrace();
 		} catch (IOException e) {
-			getLogger().warning("A network error occurred while attempting to receive a response from the Mojang session API for the Mojang UUID " + mojangUUID + "!");
+			getLogger().warning(
+				"A network error occurred while attempting to receive a response from the Mojang session API for "
+					+ "the Mojang UUID " + mojangUUID + "!"
+			);
 			e.printStackTrace();
 		}
 		return null;
@@ -573,7 +626,9 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			BufferedImage head1 = rawSkin.getSubimage(8, 8, 8, 8);
 			logInfo("Extracting head2 texture from " + skinTextureURL + "…");
 			BufferedImage head2 = rawSkin.getSubimage(40, 8, 8, 8);
-			logInfo("Compositing head1+head2 textures into an unified head texture for " + skinTextureURL + "…");
+			logInfo(
+				"Compositing head1+head2 textures into an unified head texture for " + skinTextureURL + "…"
+			);
 			BufferedImage composite = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
 			Graphics compositeGraphics = composite.getGraphics();
 			compositeGraphics.drawImage(head1, 0, 0, null);
@@ -588,13 +643,20 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	}
 
 	public void writeFinalCompositedHeadImageToDiskForPlayerUUID(BufferedImage headImage, String playerUUIDString) {
-		// BlueMap >= 3.8 (BlueMapAPI >= 2.3.0) changed the way how playerheads are stored — instead of in a unified common directory, they're now stored per map for some reason.
+		// BlueMap >= 3.8 (BlueMapAPI >= 2.3.0) stores player heads per map rather than in a shared directory.
 		for (BlueMapMap iteratedMap : getBlueMapAPI().getMaps()) {
-			logInfo("Writing final composited 8x8@1x head+head2 image for player UUID " + playerUUIDString + " to asset storage directory for map ID " + iteratedMap.getId() + "…");
-			try (OutputStream finalCompositedHeadImage = iteratedMap.getAssetStorage().writeAsset("playerheads/" + playerUUIDString + ".png")) {
+			logInfo(
+				"Writing final composited 8x8@1x head+head2 image for player UUID " + playerUUIDString
+					+ " to asset storage directory for map ID " + iteratedMap.getId() + "…"
+			);
+			try (OutputStream finalCompositedHeadImage = iteratedMap.getAssetStorage()
+				.writeAsset("playerheads/" + playerUUIDString + ".png")) {
 				ImageIO.write(headImage, "png", finalCompositedHeadImage);
 			} catch (IOException e) {
-				getLogger().severe("An I/O error occurred while attempting to write the composited 8x8@1x head+head2 image for player UUID " + playerUUIDString + "!");
+				getLogger().severe(
+					"An I/O error occurred while attempting to write the composited 8x8@1x head+head2 image for "
+						+ "player UUID " + playerUUIDString + "!"
+				);
 				getLogger().severe("Please make sure that your filesystem permissions are set correctly!");
 				e.printStackTrace();
 			}
