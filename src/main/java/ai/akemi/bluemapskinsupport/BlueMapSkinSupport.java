@@ -43,6 +43,10 @@ import net.skinsrestorer.api.VersionProvider;
 import net.skinsrestorer.api.event.SkinApplyEvent;
 import net.skinsrestorer.api.property.SkinProperty;
 
+// Floodgate API
+import org.geysermc.floodgate.api.FloodgateApi;
+import org.geysermc.floodgate.api.player.FloodgatePlayer;
+
 public class BlueMapSkinSupport extends JavaPlugin {
 	private FileConfiguration preferences;
 	private List<String> skinProviderFallbackOrder = List.of();
@@ -111,7 +115,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		preferences = getConfig();
 
 		// Define default preference values
-		preferences.addDefault("skinProviderFallbackOrder", List.of("Ely.by", "SkinsRestorer"));
+		preferences.addDefault("skinProviderFallbackOrder", List.of("Ely.by", "SkinsRestorer", "Geyser"));
 		preferences.addDefault("verboseLogging", false);
 
 		// Configure preference writer
@@ -149,8 +153,8 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			}
 
 			String provider = providerName.trim().toLowerCase(Locale.ROOT);
-			if (!provider.equals("ely.by") && !provider.equals("skinsrestorer")) {
-				getLogger().warning("Ignoring unsupported skin provider '" + providerName + "' in skinProviderFallbackOrder. Supported providers: Ely.by, SkinsRestorer");
+			if (!provider.equals("ely.by") && !provider.equals("skinsrestorer") && !provider.equals("geyser")) {
+				getLogger().warning("Ignoring unsupported skin provider '" + providerName + "' in skinProviderFallbackOrder. Supported providers: Ely.by, SkinsRestorer, Geyser");
 				continue;
 			}
 			if (!seenProviders.add(provider)) {
@@ -221,11 +225,120 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			String skinTextureURL = switch (provider) {
 				case "ely.by" -> deriveSkinTextureURLStringFromElyByUsername(targetPlayer.getName());
 				case "skinsrestorer" -> deriveSkinTextureURLStringFromSkinsRestorer(targetPlayer, playerUUID);
+				case "geyser" -> deriveSkinTextureURLStringFromGeyser(targetPlayer, playerUUID);
 				default -> null;
 			};
 			if (skinTextureURL != null) {
 				logInfo("Using the " + provider + " skin for " + targetPlayer.getName() + ".");
 				return skinTextureURL;
+			}
+		}
+		return null;
+	}
+
+	private String deriveSkinTextureURLStringFromGeyser(Player targetPlayer, UUID playerUUID) {
+		JSONObject linkedAccount = requestGeyserAPIObject("/v2/link/java/" + playerUUID, "linked Bedrock account");
+		if (linkedAccount != null) {
+			Object bedrockId = linkedAccount.get("bedrock_id");
+			if (bedrockId == null || !bedrockId.toString().matches("\\d+")) {
+				getLogger().warning("Geyser returned an invalid linked Bedrock XUID for UUID " + playerUUID + ".");
+			} else {
+				String linkedSkin = deriveSkinTextureURLStringFromGeyserXuid(bedrockId.toString());
+				if (linkedSkin != null) {
+					logInfo("Using the Geyser Global Linking skin for " + targetPlayer.getName() + ".");
+					return linkedSkin;
+				}
+			}
+		} else {
+			logInfo("Geyser Global Linking has no linked Bedrock account for UUID " + playerUUID + ".");
+		}
+
+		return deriveSkinTextureURLStringFromFloodgate(targetPlayer, playerUUID);
+	}
+
+	private String deriveSkinTextureURLStringFromFloodgate(Player targetPlayer, UUID playerUUID) {
+		if (getServer().getPluginManager().getPlugin("floodgate") == null) {
+			return null;
+		}
+
+		FloodgateApi floodgateAPI = FloodgateApi.getInstance();
+		if (floodgateAPI == null) {
+			getLogger().warning("Floodgate is installed but its API is unavailable.");
+			return null;
+		}
+		FloodgatePlayer floodgatePlayer = floodgateAPI.getPlayer(playerUUID);
+		if (floodgatePlayer == null) {
+			logInfo(targetPlayer.getName() + " is not a Floodgate player.");
+			return null;
+		}
+
+		String xuid = floodgatePlayer.getXuid();
+		if (xuid == null || !xuid.matches("\\d+")) {
+			getLogger().warning("Floodgate returned an invalid XUID for " + targetPlayer.getName() + ".");
+			return null;
+		}
+
+		String skinTextureURL = deriveSkinTextureURLStringFromGeyserXuid(xuid);
+		if (skinTextureURL != null) {
+			logInfo("Using the Geyser skin from Floodgate for " + targetPlayer.getName() + ".");
+		}
+		return skinTextureURL;
+	}
+
+	private String deriveSkinTextureURLStringFromGeyserXuid(String xuid) {
+		JSONObject skin = requestGeyserAPIObject("/v2/skin/" + xuid, "Bedrock skin");
+		if (skin == null) {
+			logInfo("Geyser has no converted skin stored for Bedrock XUID " + xuid + ".");
+			return null;
+		}
+
+		Object value = skin.get("value");
+		if (!(value instanceof String texturesBase64)) {
+			logInfo("Geyser returned no converted skin data for Bedrock XUID " + xuid + ".");
+			return null;
+		}
+		return deriveSkinTextureURLStringFromBase64Blob(texturesBase64);
+	}
+
+	private JSONObject requestGeyserAPIObject(String endpoint, String responseDescription) {
+		HttpURLConnection connection = null;
+		try {
+			connection = (HttpURLConnection) URI.create("https://api.geysermc.org" + endpoint).toURL().openConnection();
+			connection.setConnectTimeout(10000);
+			connection.setReadTimeout(10000);
+			connection.setRequestProperty("Accept", "application/json");
+
+			int responseCode = connection.getResponseCode();
+			if (responseCode == HttpURLConnection.HTTP_NO_CONTENT || responseCode == HttpURLConnection.HTTP_NOT_FOUND) {
+				return null;
+			}
+			if (responseCode != HttpURLConnection.HTTP_OK) {
+				getLogger().warning("Geyser " + responseDescription + " lookup returned HTTP status " + responseCode + ".");
+				return null;
+			}
+
+			String responseBody;
+			try (InputStream response = connection.getInputStream()) {
+				responseBody = IOUtils.toString(response, StandardCharsets.UTF_8);
+			}
+			if (responseBody.isBlank()) {
+				return null;
+			}
+			Object parsedResponse = JSONValue.parseWithException(responseBody);
+			if (!(parsedResponse instanceof JSONObject responseObject)) {
+				getLogger().warning("Geyser returned an invalid " + responseDescription + " response.");
+				return null;
+			}
+			return responseObject.isEmpty() ? null : responseObject;
+		} catch (ParseException e) {
+			getLogger().warning("Geyser returned invalid " + responseDescription + " data.");
+			e.printStackTrace();
+		} catch (IOException | IllegalArgumentException e) {
+			getLogger().warning("An error occurred while requesting " + responseDescription + " from Geyser.");
+			e.printStackTrace();
+		} finally {
+			if (connection != null) {
+				connection.disconnect();
 			}
 		}
 		return null;

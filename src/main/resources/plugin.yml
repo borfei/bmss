@@ -12,3 +12,4 @@ depend:
   - BlueMap
 softdepend:
   - SkinsRestorer
+  - floodgate

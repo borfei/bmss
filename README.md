@@ -7,7 +7,7 @@ Adds support to BlueMap for acquiring skins from custom skin provider plugins, a
 ### Table of Contents
 
 - [What is this?](#what-is-this)
-- [Supported custom skin provider plugins](#supported-custom-skin-provider-plugins)
+- [Supported custom skin providers](#supported-custom-skin-providers)
 - [How do I install this on my Minecraft server?](#how-do-i-install-this-on-my-minecraft-server)
 	- [Prerequisites](#prerequisites)
 	- [Installation](#installation)
@@ -32,10 +32,11 @@ Player heads are generated in the exact same way as BlueMap's native player head
 
 * [Ely.by Skins System](https://docs.ely.by/en/skins-system.html)
 * [SkinsRestorer 15.x and higher, or 14.x (※ minimum 14.1)](https://github.com/SkinsRestorer/SkinsRestorer/releases) (※ recommended)
+* [Geyser](https://geysermc.org/) via [Global Linking](https://geysermc.org/wiki/floodgate/linking/) or the [Floodgate API](https://geysermc.org/wiki/floodgate/api/) (the Global API provides converted skins)
 
 ※ The use of these plugins is _not_ required — BlueMapSkinSupport will work even without them, if you have some reason to want to do so.
 
-By default, Mojang username-to-UUID lookup remains the primary source. If it does not return a usable skin, fallback providers are tried in the order configured by `skinProviderFallbackOrder` in `config.yml` (Ely.by, then SkinsRestorer by default).
+By default, Mojang username-to-UUID lookup remains the primary source. If it does not return a usable skin, fallback providers are tried in the order configured by `skinProviderFallbackOrder` in `config.yml` (Ely.by, SkinsRestorer, then Geyser by default). Within the Geyser fallback, linked accounts are checked first; if no linked skin is available, Floodgate's API is used to look up the connected Bedrock player's XUID. A converted Bedrock skin must be available through Geyser's Global API.
 
 ---
 

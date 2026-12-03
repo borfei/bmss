@@ -4,7 +4,7 @@
 
 	<groupId>ai.akemi</groupId>
 	<artifactId>BlueMapSkinSupport</artifactId>
-	<version>4.0</version>
+	<version>4.1</version>
 
 	<properties>
 		<maven.compiler.release>25</maven.compiler.release>
@@ -23,6 +23,10 @@
 		<repository>
 			<id>codemc</id>
 			<url>https://repo.codemc.org/repository/maven-public/</url>
+		</repository>
+		<repository>
+			<id>opencollab</id>
+			<url>https://repo.opencollab.dev/main/</url>
 		</repository>
 		<repository>
 			<id>jitpack.io</id>
@@ -47,6 +51,12 @@
 			<groupId>com.github.BlueMap-Minecraft</groupId>
 			<artifactId>BlueMapAPI</artifactId>
 			<version>v2.3.0</version>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.geysermc.floodgate</groupId>
+			<artifactId>api</artifactId>
+			<version>2.2.5-SNAPSHOT</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>

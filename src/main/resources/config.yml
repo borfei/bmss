@@ -6,7 +6,9 @@
 # ---
 # skinProviderFallbackOrder
 #     The order in which custom skin providers are tried when Mojang does not return a usable skin.
-#     Supported values are Ely.by and SkinsRestorer. Names are case-insensitive; remove an entry to skip that provider.
+#     Supported values are Ely.by, SkinsRestorer, and Geyser. Names are case-insensitive; remove an entry to skip that provider.
+#     Geyser prefers Global Linking, then uses Floodgate's API for connected Bedrock players without a linked Java account.
+#     A converted Bedrock skin must be stored by Geyser's Global API in either case.
 # ---
 # prefsRevision
 #     Please do not change this value, as it is used to track changes made to the configuration file format.
@@ -16,5 +18,6 @@ verboseLogging: false
 skinProviderFallbackOrder:
   - Ely.by
   - SkinsRestorer
+  - Geyser
 
 prefsRevision: 4
