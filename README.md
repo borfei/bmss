@@ -41,6 +41,7 @@ Player heads are generated in the exact same way as BlueMap's native player head
 * [Paper](https://papermc.io/downloads) (※ recommended) / [Spigot](https://spigotmc.org/wiki/buildtools) / [CraftBukkit](https://spigotmc.org/wiki/buildtools/#compile-craftbukkit) for Minecraft 1.8 or higher
 	* This should also work with any other Minecraft server software capable of loading Bukkit plugins.
 	* If you are using [Waterfall](https://papermc.io/downloads#Waterfall) / [BungeeCord](https://spigotmc.org/wiki/bungeecord-installation), you will need to install this plugin on each individual backend Minecraft server.
+* Java 25 LTS or newer to run this plugin
 * [BlueMap 3.8 or higher](https://github.com/BlueMap-Minecraft/BlueMap/releases) (※ BlueMapAPI 2.3.0 or higher)
 	* Support technically exists for versions all the way down to BlueMap 2.1 (API 2.0.0) if you have some reason you want to use such an old version of BlueMap. A minor source code modification (documented in the code itself) is required to facilitate this.
 * Optionally, one of the supported custom skin provider plugins listed above
@@ -63,7 +64,7 @@ Player heads are generated in the exact same way as BlueMap's native player head
 	* `brew install maven` on macOS (requires [Homebrew](https://brew.sh/) to be installed)
 	* `sudo apt install maven` on Debian-based Linux distributions
 	* Follow the instructions [here](https://maven.apache.org/install.html) if you use Windows. (Honestly, I'd recommend just using IntelliJ IDEA if you're on Windows.)
-* [Adoptium Temurin 8 LTS OpenJDK + HotSpot JVM](https://adoptium.net/?variant=openjdk8&jvmVariant=hotspot) (newer JDK versions also work, but I targeted JDK 8 here for compatibility reasons)
+* [Adoptium Temurin 25 LTS OpenJDK + HotSpot JVM](https://adoptium.net/temurin/releases/?version=25) (or another JDK 25+ distribution)
 	* Adoptium is the new name for AdoptOpenJDK.
 
 ### Building (IntelliJ IDEA)
