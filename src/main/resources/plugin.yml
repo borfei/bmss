@@ -12,7 +12,6 @@ commands:
   bmss:
     description: Manage BlueMapSkinSupport.
     usage: /<command> reload
-    permission: bluemapskinsupport.reload
 permissions:
   bluemapskinsupport.reload:
     description: Allows reloading BlueMapSkinSupport preferences.

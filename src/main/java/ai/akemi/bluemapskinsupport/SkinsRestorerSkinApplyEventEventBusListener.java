@@ -17,7 +17,7 @@ public class SkinsRestorerSkinApplyEventEventBusListener implements Consumer<Ski
 	@Override
 	public void accept(SkinApplyEvent skinApplyEvent) {
 		Player player = skinApplyEvent.getPlayer(Player.class);
-		blueMapSkinSupport.getLogger().info(
+		blueMapSkinSupport.sendInfoMessage(
 			player.getName()
 				+ " changed their skin using SkinsRestorer! Calling "
 				+ "writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback()…"
