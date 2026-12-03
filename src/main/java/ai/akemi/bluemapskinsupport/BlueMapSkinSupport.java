@@ -95,17 +95,20 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			sendCommandMessage(sender, "Usage: /" + label + " reload");
 			return true;
 		}
+
 		reloadConfig();
 		initialiseMessages();
 		initialisePreferences();
-		String reloadSuccessMessage = messages.getString("config-reload-success");
-		if (reloadSuccessMessage == null) {
-			sendErrorMessage("Missing reload-success message in messages.yml.");
-			sendCommandMessage(sender, "Could not load the reload confirmation from messages.yml.");
-			return true;
-		}
-		sendCommandMessage(sender, reloadSuccessMessage);
+		sendCommandMessage(sender, getMessage("config-reload-success"));
 		return true;
+	}
+
+	private String getMessage(String key) {
+		String message = messages.getString(key);
+		if (message == null) {
+			sendErrorMessage("Missing message key '" + key + "' in messages.yml.");
+		}
+		return message;
 	}
 
 	private void sendCommandMessage(CommandSender sender, String message) {
@@ -131,20 +134,19 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		initialiseMessages();
 		initialisePreferences();
 
-		sendInfoMessage("BMSS - BlueMapSkinSupport");
+		sendInfoMessage("BlueMapSkinSupport " + this.getDescription().getVersion());
 		sendInfoMessage("(c) 2021-2026 BlueMapSkinSupport contributors");
-		sendInfoMessage("Version " + this.getDescription().getVersion());
 		sendInfoMessage(this.getDescription().getWebsite());
 
 		// Get BlueMapAPI instance upon initialisation callback
 		BlueMapAPI.onEnable(blueMapAPIInstance -> {
-			sendInfoMessage("Initialising BlueMap API…");
+			sendInfoMessage("Initialising BlueMap API...");
 			blueMapAPI = blueMapAPIInstance;
 		});
 
 		// Get custom skin provider plugin API instance (※ only one can be present at a time)
 		if (getServer().getPluginManager().getPlugin("SkinsRestorer") != null) {
-			sendInfoMessage("SkinsRestorer detected! Using SkinsRestorer API…");
+			sendInfoMessage("SkinsRestorer detected! Using SkinsRestorer API...");
 			// SkinsRestorer 15.x
 			skinsRestorerAPI = SkinsRestorerProvider.get();
 			if (!VersionProvider.isCompatibleWith("15")) {
@@ -157,26 +159,26 @@ public class BlueMapSkinSupport extends JavaPlugin {
 
 		// Register custom skin provider plugin event listeners
 		if (skinsRestorerAPI != null) {
-			sendInfoMessage("Registering SkinsRestorer event listeners…");
+			sendInfoMessage("Registering SkinsRestorer event listeners...");
 			getSkinsRestorerAPI().getEventBus().subscribe(this, SkinApplyEvent.class, new SkinsRestorerSkinApplyEventEventBusListener(this));
 		}
 
 		// Register native Bukkit event listeners
-		sendInfoMessage("Registering native Bukkit event listeners…");
+		sendInfoMessage("Registering native Bukkit event listeners...");
 		getServer().getPluginManager().registerEvents(new NativeBukkitEventListeners(this), this);
 	}
 
 	private void initialisePreferences() {
 		preferences = getConfig();
-		sendInfoMessage("Initialising preferences…");
+		sendInfoMessage("Initialising preferences...");
 
 		if (!getDataFolder().exists()) {
-			sendInfoMessage("Creating preferences data folder…");
+			sendInfoMessage("Creating preferences data folder...");
 			getDataFolder().mkdirs();
 		}
 
 		if (!new File(getDataFolder(), "config.yml").exists()) {
-			sendInfoMessage("Writing a fresh copy of config.yml…");
+			sendInfoMessage("Writing a fresh copy of config.yml...");
 			saveDefaultConfig();
 		}
 
@@ -255,7 +257,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	}
 
 	public void writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback(Player targetPlayer) {
-		logInfo("Notification callback received! Waiting 120 ticks (~6 seconds at 20 TPS) before actually executing…");
+		logInfo("Notification callback received! Waiting 120 ticks (~6 seconds at 20 TPS) before actually executing...");
 		getServer().getScheduler().runTaskLaterAsynchronously(this, () -> {
 			UUID playerUUID;
 			String playerUUIDString;
@@ -288,7 +290,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				logInfo(
 					"Processing true composited 8x8@1x head+head2 image for " + targetPlayer.getName()
 						+ " with player UUID " + playerUUIDString + " using effective derived Mojang UUID "
-						+ effectiveDerivedUUID + "…"
+						+ effectiveDerivedUUID + "..."
 				);
 				skinTextureURL = deriveSkinTextureURLStringFromMojangUUID(effectiveDerivedUUID);
 			}
@@ -559,7 +561,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 
 	public String deriveMojangUUIDFromMojangUsername(String mojangUsername) {
 		try {
-			logInfo("Deriving Mojang UUID for the username " + mojangUsername + "…");
+			logInfo("Deriving Mojang UUID for the username " + mojangUsername + "...");
 			String userProfileAPIResponse;
 			try (InputStream response = URI.create(
 				"https://api.mojang.com/users/profiles/minecraft/" + mojangUsername
@@ -605,7 +607,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 
 	public String deriveSkinTextureURLStringFromMojangUUID(String mojangUUID) {
 		try {
-			logInfo("Deriving skinTextureURL for Mojang UUID " + mojangUUID + " via Mojang session API response…");
+			logInfo("Deriving skinTextureURL for Mojang UUID " + mojangUUID + " via Mojang session API response...");
 			String mojangSessionAPIResponse;
 			try (InputStream response = URI.create(
 				"https://sessionserver.mojang.com/session/minecraft/profile/" + mojangUUID
@@ -650,14 +652,14 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		// BlueMap generates 8x8@1x player head images that composite the head and head2 together.
 		// The stock functionality is replicated 100% exactly here. (Including saving to a 32-bit PNG!)
 		try {
-			logInfo("Processing raw skin for " + skinTextureURL + "…");
+			logInfo("Processing raw skin for " + skinTextureURL + "...");
 			BufferedImage rawSkin = ImageIO.read(URI.create(skinTextureURL).toURL());
-			logInfo("Extracting head1 texture from " + skinTextureURL + "…");
+			logInfo("Extracting head1 texture from " + skinTextureURL + "...");
 			BufferedImage head1 = rawSkin.getSubimage(8, 8, 8, 8);
-			logInfo("Extracting head2 texture from " + skinTextureURL + "…");
+			logInfo("Extracting head2 texture from " + skinTextureURL + "...");
 			BufferedImage head2 = rawSkin.getSubimage(40, 8, 8, 8);
 			logInfo(
-				"Compositing head1+head2 textures into an unified head texture for " + skinTextureURL + "…"
+				"Compositing head1+head2 textures into an unified head texture for " + skinTextureURL + "..."
 			);
 			BufferedImage composite = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
 			Graphics compositeGraphics = composite.getGraphics();
@@ -677,7 +679,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		for (BlueMapMap iteratedMap : getBlueMapAPI().getMaps()) {
 			logInfo(
 				"Writing final composited 8x8@1x head+head2 image for player UUID " + playerUUIDString
-					+ " to asset storage directory for map ID " + iteratedMap.getId() + "…"
+					+ " to asset storage directory for map ID " + iteratedMap.getId() + "..."
 			);
 			try (OutputStream finalCompositedHeadImage = iteratedMap.getAssetStorage()
 				.writeAsset("playerheads/" + playerUUIDString + ".png")) {
