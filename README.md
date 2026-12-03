@@ -1,20 +1,22 @@
-<p align="center"><img src="https://github.com/akemin-dayo/BlueMapSkinSupport/raw/master/BlueMapSkinSupport.png" alt="BlueMapSkinSupport icon" width="128"></p>
+<p align="center"><img src="https://github.com/borfei/bmss/raw/master/BlueMapSkinSupport.png" alt="BlueMapSkinSupport icon" width="128"></p>
 
-# BlueMapSkinSupport
-###### Adds support to BlueMap for acquiring skins from custom skin provider plugins, as well as offline-mode servers.
+# BlueMapSkinSupport <!-- omit from toc -->
+
+Adds support to BlueMap for acquiring skins from custom skin provider plugins, as well as offline-mode servers.
 
 ### Table of Contents
-* [**What is this?**](#what-is-this)
-* [**Supported custom skin provider plugins**](#supported-custom-skin-provider-plugins)
-* [**How do I install this on my Minecraft server?**](#how-do-i-install-this-on-my-minecraft-server)
-	* [Prerequisites](#prerequisites)
-	* [Installation](#installation)
-* [**How do I build/compile this?**](#how-do-i-buildcompile-this)
-	* [Prerequisites](#prerequisites-1)
-	* [Building (IntelliJ IDEA)](#building-intellij-idea)
-	* [Building (CLI)](#building-cli)
-* [**Links**](#links)
-* [**License**](#license)
+
+- [What is this?](#what-is-this)
+- [Supported custom skin provider plugins](#supported-custom-skin-provider-plugins)
+- [How do I install this on my Minecraft server?](#how-do-i-install-this-on-my-minecraft-server)
+	- [Prerequisites](#prerequisites)
+	- [Installation](#installation)
+- [How do I build/compile this?](#how-do-i-buildcompile-this)
+	- [Prerequisites](#prerequisites-1)
+	- [Building (IntelliJ IDEA)](#building-intellij-idea)
+	- [Building (CLI)](#building-cli)
+- [Links](#links)
+- [License](#license)
 
 ---
 
