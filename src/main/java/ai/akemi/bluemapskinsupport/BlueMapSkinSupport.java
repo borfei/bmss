@@ -98,7 +98,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		reloadConfig();
 		initialiseMessages();
 		initialisePreferences();
-		String reloadSuccessMessage = messages.getString("reload-success");
+		String reloadSuccessMessage = messages.getString("config-reload-success");
 		if (reloadSuccessMessage == null) {
 			sendErrorMessage("Missing reload-success message in messages.yml.");
 			sendCommandMessage(sender, "Could not load the reload confirmation from messages.yml.");
