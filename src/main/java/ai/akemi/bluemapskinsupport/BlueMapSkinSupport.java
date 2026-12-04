@@ -51,6 +51,19 @@ import org.geysermc.floodgate.api.FloodgateApi;
 import org.geysermc.floodgate.api.player.FloodgatePlayer;
 
 public class BlueMapSkinSupport extends JavaPlugin {
+	public enum MessageLevel {
+		INFO(""),
+		WARNING("&e"),
+		ERROR("&c"),
+		COMMAND("");
+
+		private final String colorCode;
+
+		MessageLevel(String colorCode) {
+			this.colorCode = colorCode;
+		}
+	}
+
 	private FileConfiguration preferences;
 	private FileConfiguration messages;
 	private List<String> skinProviderFallbackOrder = List.of();
@@ -72,14 +85,14 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			return false;
 		}
 		if (args.length == 0) {
-			sendCommandMessage(sender, "Usage: /" + label + " <subcommand>. Use /" + label + " help for help.");
+			sendMessage(MessageLevel.COMMAND, "Usage: /" + label + " <subcommand>. Use /" + label + " help for help.", sender);
 			return true;
 		}
 
 		return switch (args[0].toLowerCase(Locale.ROOT)) {
 			case "help" -> {
 				if (args.length != 1) {
-					sendCommandMessage(sender, "Usage: /" + label + " help");
+					sendMessage(MessageLevel.COMMAND, "Usage: /" + label + " help", sender);
 					yield true;
 				}
 				sendHelp(sender, label);
@@ -87,61 +100,84 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			}
 			case "reload" -> {
 				if (args.length != 1) {
-					sendCommandMessage(sender, "Usage: /" + label + " reload");
+					sendMessage(MessageLevel.COMMAND, "Usage: /" + label + " reload", sender);
 					yield true;
 				}
 				yield reloadCommand(sender);
 			}
 			default -> {
-				sendCommandMessage(sender, "Unknown subcommand: " + args[0]);
-				sendCommandMessage(sender, "Usage: /" + label + " <subcommand>. Use /" + label + " help for help.");
+				sendMessage(MessageLevel.COMMAND, "Unknown subcommand: " + args[0], sender);
+				sendMessage(MessageLevel.COMMAND, "Usage: /" + label + " <subcommand>. Use /" + label + " help for help.", sender);
 				yield true;
 			}
 		};
 	}
 
+	@Override
+	public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+		if (!command.getName().equalsIgnoreCase("bmss") || args.length != 1) {
+			return List.of();
+		}
+
+		String prefix = args[0].toLowerCase(Locale.ROOT);
+		List<String> completions = new ArrayList<>();
+		if ("help".startsWith(prefix)) {
+			completions.add("help");
+		}
+		if (sender.hasPermission("bluemapskinsupport.reload") && "reload".startsWith(prefix)) {
+			completions.add("reload");
+		}
+		return completions;
+	}
+
 	private void sendHelp(CommandSender sender, String label) {
-		sendCommandMessage(sender, "&eBlueMapSkinSupport commands:");
-		sendCommandMessage(sender, "&f/" + label + " help &7- Show this help");
-		sendCommandMessage(sender, "&f/" + label + " reload &7- Reload configuration (requires bluemapskinsupport.reload)");
+		sendMessage(MessageLevel.COMMAND, "&eBlueMapSkinSupport commands:", sender);
+		sendMessage(MessageLevel.COMMAND, "&f/" + label + " help &7- Show this help", sender);
+		sendMessage(MessageLevel.COMMAND, "&f/" + label + " reload &7- Reload configuration (requires bluemapskinsupport.reload)", sender);
 	}
 
 	private boolean reloadCommand(CommandSender sender) {
 		if (!sender.hasPermission("bluemapskinsupport.reload")) {
-			sendCommandMessage(sender, "&cYou do not have permission to use this command.");
+			sendMessage(MessageLevel.COMMAND, getMessageResource("insufficientPermission"), sender);
 			return true;
 		}
 
 		reloadConfig();
 		initialiseMessages();
 		initialisePreferences();
-		sendCommandMessage(sender, getMessage("config-reload-success"));
+		sendMessage(MessageLevel.COMMAND, getMessageResource("configReloadSuccess"), sender);
 		return true;
 	}
 
-	private String getMessage(String key) {
+	private String getMessageResource(String key) {
 		String message = messages.getString(key);
 		if (message == null) {
-			sendErrorMessage("Missing message key '" + key + "' in messages.yml.");
+			sendMessage(MessageLevel.ERROR, "Missing message key '" + key + "' in messages.yml.");
 		}
 		return message;
 	}
 
-	private void sendCommandMessage(CommandSender sender, String message) {
+	public void sendMessage(MessageLevel level, String message) {
+		sendMessage(level, message, getServer().getConsoleSender(), false);
+	}
+
+	public void sendMessage(MessageLevel level, String message, boolean verbose) {
+		sendMessage(level, message, getServer().getConsoleSender(), verbose);
+	}
+
+	public void sendMessage(MessageLevel level, String message, CommandSender sender) {
+		sendMessage(level, message, sender, false);
+	}
+
+	public void sendMessage(MessageLevel level, String message, CommandSender sender, boolean verbose) {
+		if (verbose && !preferences.getBoolean("verboseLogging", false)) {
+			return;
+		}
+
 		String prefix = preferences.getString("prefix", "");
-		sender.sendMessage(ChatColor.translateAlternateColorCodes('&', prefix + message));
-	}
-
-	public void sendInfoMessage(String message) {
-		sendCommandMessage(getServer().getConsoleSender(), message);
-	}
-
-	public void sendWarningMessage(String message) {
-		sendCommandMessage(getServer().getConsoleSender(), "&e" + message + "&r");
-	}
-
-	public void sendErrorMessage(String message) {
-		sendCommandMessage(getServer().getConsoleSender(), "&c" + message + "&r");
+		String formattedMessage = prefix + level.colorCode + message + (level.colorCode.isEmpty() ? "" : "&r");
+		CommandSender recipient = sender == null ? getServer().getConsoleSender() : sender;
+		recipient.sendMessage(ChatColor.translateAlternateColorCodes('&', formattedMessage));
 	}
 
 	@Override
@@ -150,56 +186,52 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		initialiseMessages();
 		initialisePreferences();
 
-		sendInfoMessage("BlueMapSkinSupport " + this.getDescription().getVersion());
-		sendInfoMessage("(c) 2021-2026 BlueMapSkinSupport contributors");
-		sendInfoMessage(this.getDescription().getWebsite());
+		sendMessage(MessageLevel.INFO, "BlueMapSkinSupport " + this.getDescription().getVersion());
+		sendMessage(MessageLevel.INFO, "(c) 2021-2026 BlueMapSkinSupport contributors");
+		sendMessage(MessageLevel.INFO, this.getDescription().getWebsite());
 
 		// Get BlueMapAPI instance upon initialisation callback
 		BlueMapAPI.onEnable(blueMapAPIInstance -> {
-			sendInfoMessage("Initialising BlueMap API...");
+			sendMessage(MessageLevel.INFO, "Initialising BlueMap API...");
 			blueMapAPI = blueMapAPIInstance;
 		});
 
 		// Get custom skin provider plugin API instance (only one can be present at a time)
 		if (getServer().getPluginManager().getPlugin("SkinsRestorer") != null) {
-			sendInfoMessage("SkinsRestorer detected! Using SkinsRestorer API...");
+			sendMessage(MessageLevel.INFO, "SkinsRestorer detected! Using SkinsRestorer API...");
 			// SkinsRestorer 15.x
 			skinsRestorerAPI = SkinsRestorerProvider.get();
 			if (!VersionProvider.isCompatibleWith("15")) {
-				sendWarningMessage(
-					"The version of SkinsRestorer that is currently installed (" + VersionProvider.getVersionInfo()
-						+ ") is not fully supported! BlueMapSkinSupport may or may not work correctly on this version."
-				);
+				sendMessage(MessageLevel.WARNING, "The version of SkinsRestorer that is currently installed (" + VersionProvider.getVersionInfo()
+						+ ") is not fully supported! BlueMapSkinSupport may or may not work correctly on this version.");
 			}
 		}
 
 		// Register custom skin provider plugin event listeners
 		if (skinsRestorerAPI != null) {
-			sendInfoMessage("Registering SkinsRestorer event listeners");
+			sendMessage(MessageLevel.INFO, "Registering SkinsRestorer event listeners");
 			getSkinsRestorerAPI().getEventBus().subscribe(this, SkinApplyEvent.class, new SkinsRestorerSkinApplyEventEventBusListener(this));
 		}
 
 		// Register native Bukkit event listeners
-		sendInfoMessage("Registering native Bukkit event listeners");
+		sendMessage(MessageLevel.INFO, "Registering native Bukkit event listeners");
 		getServer().getPluginManager().registerEvents(new NativeBukkitEventListeners(this), this);
 	}
 
 	private void initialisePreferences() {
 		preferences = getConfig();
-		logInfo("Initialising preferences...");
+		sendMessage(MessageLevel.INFO, "Initialising preferences", true);
 
 		if (!getDataFolder().exists()) {
-			logInfo("Creating preferences data folder...");
 			getDataFolder().mkdirs();
 		}
-
 		if (!new File(getDataFolder(), "config.yml").exists()) {
-			logInfo("Writing a fresh copy of config.yml...");
+			sendMessage(MessageLevel.INFO, "Generating default configuration", true);
 			saveDefaultConfig();
 		}
 
 		// Define default preference values
-		preferences.addDefault("prefix", "&8[&bBMSS&8] &r");
+		preferences.addDefault("prefix", "&8[&bBlueMapSkinSupport&8] &r");
 		preferences.addDefault("skinProviderFallbackOrder", List.of("Ely.by", "SkinsRestorer", "Geyser"));
 		preferences.addDefault("verboseLogging", false);
 
@@ -214,11 +246,11 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		preferences.set("alwaysUseCustomSkinProviderPluginForSkinLookup", null);
 		preferences.set("alwaysUseSkinsRestorerForSkinLookup", null);
 		// Set internal preferences file format revision number
-		preferences.set("prefsRevision", 4);
+		preferences.set("prefsRevision", 5);
 
 		// Write preferences to disk
 		saveConfig();
-		logInfo("Preferences initialisation complete!");
+		sendMessage(MessageLevel.INFO, "Preferences initialisation complete!", true);
 	}
 
 	private void initialiseMessages() {
@@ -232,7 +264,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	private List<String> readSkinProviderFallbackOrder() {
 		List<?> configuredProviders = preferences.getList("skinProviderFallbackOrder");
 		if (configuredProviders == null) {
-			sendWarningMessage("skinProviderFallbackOrder must be a YAML list; no fallback providers will be used.");
+			sendMessage(MessageLevel.WARNING, "skinProviderFallbackOrder must be a YAML list; no fallback providers will be used.");
 			return List.of();
 		}
 
@@ -240,20 +272,18 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		Set<String> seenProviders = new HashSet<>();
 		for (Object configuredProvider : configuredProviders) {
 			if (!(configuredProvider instanceof String providerName) || providerName.isBlank()) {
-				sendWarningMessage("Ignoring an empty or non-string entry in skinProviderFallbackOrder.");
+				sendMessage(MessageLevel.WARNING, "Ignoring an empty or non-string entry in skinProviderFallbackOrder.");
 				continue;
 			}
 
 			String provider = providerName.trim().toLowerCase(Locale.ROOT);
 			if (!provider.equals("ely.by") && !provider.equals("skinsrestorer") && !provider.equals("geyser")) {
-				sendWarningMessage(
-					"Ignoring unsupported skin provider '" + providerName
-						+ "' in skinProviderFallbackOrder. Supported providers: Ely.by, SkinsRestorer, Geyser"
-				);
+				sendMessage(MessageLevel.WARNING, "Ignoring unsupported skin provider '" + providerName
+						+ "' in skinProviderFallbackOrder. Supported providers: Ely.by, SkinsRestorer, Geyser");
 				continue;
 			}
 			if (!seenProviders.add(provider)) {
-				sendWarningMessage("Ignoring duplicate skin provider '" + providerName + "' in skinProviderFallbackOrder.");
+				sendMessage(MessageLevel.WARNING, "Ignoring duplicate skin provider '" + providerName + "' in skinProviderFallbackOrder.");
 				continue;
 			}
 			providerOrder.add(provider);
@@ -261,30 +291,12 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		return List.copyOf(providerOrder);
 	}
 
-	public void logInfo(String logString) {
-		if (preferences.getBoolean("verboseLogging")) {
-			sendInfoMessage(logString);
-		}
-	}
-
-	public void logWarning(String logString) {
-		if (preferences.getBoolean("verboseLogging")) {
-			sendWarningMessage(logString);
-		}
-	}
-	
-	public void logError(String logString) {
-		if (preferences.getBoolean("verboseLogging")) {
-			sendErrorMessage(logString);
-		}
-	}
-
 	public boolean doesPlayerHaveCustomSkinSetViaSkinsRestorer(Player targetPlayer) {
 		return getSkinsRestorerAPI().getPlayerStorage().getSkinIdOfPlayer(targetPlayer.getUniqueId()).isPresent();
 	}
 
 	public void writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback(Player targetPlayer) {
-		logInfo("Notification callback received! Waiting 120 ticks (~6 seconds at 20 TPS) before actually executing...");
+		sendMessage(MessageLevel.INFO, "Notification callback received! Waiting 120 ticks (~6 seconds at 20 TPS) before actually executing...", true);
 		getServer().getScheduler().runTaskLaterAsynchronously(this, () -> {
 			UUID playerUUID;
 			String playerUUIDString;
@@ -292,44 +304,36 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				playerUUID = targetPlayer.getUniqueId();
 				playerUUIDString = playerUUID.toString();
 			} catch (NullPointerException e) {
-				sendErrorMessage(
-					"targetPlayer is null! This usually happens when a player joins and leaves quickly within "
-						+ "120 ticks (~6 seconds at 20 TPS)."
-				);
+				sendMessage(MessageLevel.ERROR, "targetPlayer is null! This usually happens when a player joins and leaves quickly within "
+						+ "120 ticks (~6 seconds at 20 TPS).");
 				return;
 			}
 
 			if (getServer().getPlayer(playerUUID) == null) {
-				sendErrorMessage(
-					"Underlying true Player for targetPlayer is null! This usually happens when a player joins and "
-						+ "leaves quickly within 120 ticks (~6 seconds at 20 TPS)."
-				);
+				sendMessage(MessageLevel.ERROR, "Underlying true Player for targetPlayer is null! This usually happens when a player joins and "
+						+ "leaves quickly within 120 ticks (~6 seconds at 20 TPS).");
 				return;
 			}
 
-			logInfo("Attempting to derive " + targetPlayer.getName() + "'s skin using Mojang first.");
-			logInfo("Using " + targetPlayer.getName() + "'s native Mojang UUID to derive their true skin.");
+			sendMessage(MessageLevel.INFO, "Attempting to derive " + targetPlayer.getName() + "'s skin using Mojang first.", true);
+			sendMessage(MessageLevel.INFO, "Using " + targetPlayer.getName() + "'s native Mojang UUID to derive their true skin.", true);
 			String effectiveDerivedUUID = deriveMojangUUIDFromMojangUsername(targetPlayer.getName());
 			String skinTextureURL = null;
 			if (effectiveDerivedUUID != null) {
-				logInfo("Native Mojang UUID for " + targetPlayer.getName() + " is " + effectiveDerivedUUID + "!");
-				logInfo(
-					"Processing true composited 8x8@1x head+head2 image for " + targetPlayer.getName()
+				sendMessage(MessageLevel.INFO, "Native Mojang UUID for " + targetPlayer.getName() + " is " + effectiveDerivedUUID + "!", true);
+				sendMessage(MessageLevel.INFO, "Processing true composited 8x8@1x head+head2 image for " + targetPlayer.getName()
 						+ " with player UUID " + playerUUIDString + " using effective derived Mojang UUID "
-						+ effectiveDerivedUUID + "..."
-				);
+						+ effectiveDerivedUUID + "...", true);
 				skinTextureURL = deriveSkinTextureURLStringFromMojangUUID(effectiveDerivedUUID);
 			}
 			if (skinTextureURL == null) {
-				logInfo(
-					"Mojang did not provide a skin for " + targetPlayer.getName()
+				sendMessage(MessageLevel.INFO, "Mojang did not provide a skin for " + targetPlayer.getName()
 						+ "; trying configured fallback providers in order: "
-						+ String.join(", ", skinProviderFallbackOrder)
-				);
+						+ String.join(", ", skinProviderFallbackOrder), true);
 				skinTextureURL = deriveSkinTextureURLStringFromCustomProviders(targetPlayer, playerUUID);
 			}
 			if (skinTextureURL == null) {
-				sendWarningMessage("No Mojang or fallback provider skin could be found for " + targetPlayer.getName());
+				sendMessage(MessageLevel.WARNING, "No Mojang or fallback provider skin could be found for " + targetPlayer.getName());
 				return;
 			}
 			BufferedImage headImage =
@@ -349,7 +353,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				default -> null;
 			};
 			if (skinTextureURL != null) {
-				logInfo("Using the " + provider + " skin for " + targetPlayer.getName() + ".");
+				sendMessage(MessageLevel.INFO, "Using the " + provider + " skin for " + targetPlayer.getName() + ".", true);
 				return skinTextureURL;
 			}
 		}
@@ -361,16 +365,16 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		if (linkedAccount != null) {
 			Object bedrockId = linkedAccount.get("bedrock_id");
 			if (bedrockId == null || !bedrockId.toString().matches("\\d+")) {
-				sendWarningMessage("Geyser returned an invalid linked Bedrock XUID for UUID " + playerUUID + ".");
+				sendMessage(MessageLevel.WARNING, "Geyser returned an invalid linked Bedrock XUID for UUID " + playerUUID + ".");
 			} else {
 				String linkedSkin = deriveSkinTextureURLStringFromGeyserXuid(bedrockId.toString());
 				if (linkedSkin != null) {
-					logInfo("Using the Geyser Global Linking skin for " + targetPlayer.getName() + ".");
+					sendMessage(MessageLevel.INFO, "Using the Geyser Global Linking skin for " + targetPlayer.getName() + ".", true);
 					return linkedSkin;
 				}
 			}
 		} else {
-			logInfo("Geyser Global Linking has no linked Bedrock account for UUID " + playerUUID + ".");
+			sendMessage(MessageLevel.INFO, "Geyser Global Linking has no linked Bedrock account for UUID " + playerUUID + ".", true);
 		}
 
 		return deriveSkinTextureURLStringFromFloodgate(targetPlayer, playerUUID);
@@ -383,24 +387,24 @@ public class BlueMapSkinSupport extends JavaPlugin {
 
 		FloodgateApi floodgateAPI = FloodgateApi.getInstance();
 		if (floodgateAPI == null) {
-			sendWarningMessage("Floodgate is installed but its API is unavailable.");
+			sendMessage(MessageLevel.WARNING, "Floodgate is installed but its API is unavailable.");
 			return null;
 		}
 		FloodgatePlayer floodgatePlayer = floodgateAPI.getPlayer(playerUUID);
 		if (floodgatePlayer == null) {
-			logInfo(targetPlayer.getName() + " is not a Floodgate player.");
+			sendMessage(MessageLevel.INFO, targetPlayer.getName() + " is not a Floodgate player.", true);
 			return null;
 		}
 
 		String xuid = floodgatePlayer.getXuid();
 		if (xuid == null || !xuid.matches("\\d+")) {
-			sendWarningMessage("Floodgate returned an invalid XUID for " + targetPlayer.getName() + ".");
+			sendMessage(MessageLevel.WARNING, "Floodgate returned an invalid XUID for " + targetPlayer.getName() + ".");
 			return null;
 		}
 
 		String skinTextureURL = deriveSkinTextureURLStringFromGeyserXuid(xuid);
 		if (skinTextureURL != null) {
-			logInfo("Using the Geyser skin from Floodgate for " + targetPlayer.getName() + ".");
+			sendMessage(MessageLevel.INFO, "Using the Geyser skin from Floodgate for " + targetPlayer.getName() + ".", true);
 		}
 		return skinTextureURL;
 	}
@@ -408,13 +412,13 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	private String deriveSkinTextureURLStringFromGeyserXuid(String xuid) {
 		JSONObject skin = requestGeyserAPIObject("/v2/skin/" + xuid, "Bedrock skin");
 		if (skin == null) {
-			logInfo("Geyser has no converted skin stored for Bedrock XUID " + xuid + ".");
+			sendMessage(MessageLevel.INFO, "Geyser has no converted skin stored for Bedrock XUID " + xuid + ".", true);
 			return null;
 		}
 
 		Object value = skin.get("value");
 		if (!(value instanceof String texturesBase64)) {
-			logInfo("Geyser returned no converted skin data for Bedrock XUID " + xuid + ".");
+			sendMessage(MessageLevel.INFO, "Geyser returned no converted skin data for Bedrock XUID " + xuid + ".", true);
 			return null;
 		}
 		return deriveSkinTextureURLStringFromBase64Blob(texturesBase64);
@@ -433,7 +437,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				return null;
 			}
 			if (responseCode != HttpURLConnection.HTTP_OK) {
-				sendWarningMessage("Geyser " + responseDescription + " lookup returned HTTP status " + responseCode + ".");
+				sendMessage(MessageLevel.WARNING, "Geyser " + responseDescription + " lookup returned HTTP status " + responseCode + ".");
 				return null;
 			}
 
@@ -446,14 +450,14 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			}
 			Object parsedResponse = JSONValue.parseWithException(responseBody);
 			if (!(parsedResponse instanceof JSONObject responseObject)) {
-				sendWarningMessage("Geyser returned an invalid " + responseDescription + " response.");
+				sendMessage(MessageLevel.WARNING, "Geyser returned an invalid " + responseDescription + " response.");
 				return null;
 			}
 			return responseObject.isEmpty() ? null : responseObject;
 		} catch (ParseException e) {
-			sendWarningMessage("Geyser returned invalid " + responseDescription + " data.");
+			sendMessage(MessageLevel.WARNING, "Geyser returned invalid " + responseDescription + " data.");
 		} catch (IOException | IllegalArgumentException e) {
-			sendWarningMessage("An error occurred while requesting " + responseDescription + " from Geyser.");
+			sendMessage(MessageLevel.WARNING, "An error occurred while requesting " + responseDescription + " from Geyser.");
 		} finally {
 			if (connection != null) {
 				connection.disconnect();
@@ -473,15 +477,12 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			Optional<SkinProperty> skinsRestorerSkin = getSkinsRestorerAPI().getPlayerStorage()
 				.getSkinForPlayer(playerUUID, targetPlayer.getName());
 			if (skinsRestorerSkin.isEmpty()) {
-				sendWarningMessage("SkinsRestorer did not return skin data for " + targetPlayer.getName() + ".");
+				sendMessage(MessageLevel.WARNING, "SkinsRestorer did not return skin data for " + targetPlayer.getName() + ".");
 				return null;
 			}
 			return deriveSkinTextureURLStringFromBase64Blob(skinsRestorerSkin.get().getValue());
 		} catch (Exception e) {
-			sendWarningMessage(
-				"An error occurred while attempting to acquire the SkinsRestorer skin data for "
-					+ targetPlayer.getName() + "'s fallback skin."
-			);
+			sendMessage(MessageLevel.WARNING, "SkinsRestorer skin lookup failed for " + targetPlayer.getName() + ".");
 			return null;
 		}
 	}
@@ -496,11 +497,11 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			connection.setReadTimeout(10000);
 			int responseCode = connection.getResponseCode();
 			if (responseCode == HttpURLConnection.HTTP_NO_CONTENT || responseCode == HttpURLConnection.HTTP_NOT_FOUND) {
-				logInfo("Ely.by has no skin for " + username + ".");
+				sendMessage(MessageLevel.INFO, "Ely.by has no skin for " + username + ".", true);
 				return null;
 			}
 			if (responseCode != HttpURLConnection.HTTP_OK) {
-				sendWarningMessage("Ely.by skin lookup for " + username + " returned HTTP status " + responseCode + ".");
+				sendMessage(MessageLevel.WARNING, "Ely.by skin lookup for " + username + " returned HTTP status " + responseCode + ".");
 				return null;
 			}
 
@@ -510,7 +511,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			}
 			Object parsedResponse = JSONValue.parseWithException(responseBody);
 			if (!(parsedResponse instanceof JSONObject profile)) {
-				sendWarningMessage("Ely.by returned an invalid skin profile for " + username + ".");
+				sendMessage(MessageLevel.WARNING, "Ely.by returned an invalid skin profile for " + username + ".");
 				return null;
 			}
 			Object propertiesValue = profile.get("properties");
@@ -526,11 +527,11 @@ public class BlueMapSkinSupport extends JavaPlugin {
 					return deriveSkinTextureURLStringFromBase64Blob(texturesBase64);
 				}
 			}
-			logInfo("Ely.by returned no skin texture for " + username + ".");
+			sendMessage(MessageLevel.INFO, "Ely.by returned no skin texture for " + username + ".", true);
 		} catch (ParseException e) {
-			sendWarningMessage("Ely.by returned invalid skin data for " + username + ".");
+			sendMessage(MessageLevel.WARNING, "Ely.by returned invalid skin data for " + username + ".");
 		} catch (IOException | IllegalArgumentException e) {
-			sendWarningMessage("An error occurred while requesting " + username + "'s skin from Ely.by.");
+			sendMessage(MessageLevel.WARNING, "An error occurred while requesting " + username + "'s skin from Ely.by.");
 		} finally {
 			if (connection != null) {
 				connection.disconnect();
@@ -552,35 +553,32 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			String skinJSONString = new String(Base64.getDecoder().decode(base64Blob), StandardCharsets.UTF_8);
 			Object parsedSkinJSON = JSONValue.parseWithException(skinJSONString);
 			if (!(parsedSkinJSON instanceof JSONObject skinJSONRoot)) {
-				sendWarningMessage("A skin provider returned invalid texture data.");
+				sendMessage(MessageLevel.WARNING, "A skin provider returned invalid texture data.");
 				return null;
 			}
 			Object texturesValue = skinJSONRoot.get("textures");
 			if (!(texturesValue instanceof JSONObject skinJSONTexturesDict)) {
-				logInfo("A skin provider returned no skin texture.");
+				sendMessage(MessageLevel.INFO, "A skin provider returned no skin texture.", true);
 				return null;
 			}
 			Object skinValue = skinJSONTexturesDict.get("SKIN");
 			if (!(skinValue instanceof JSONObject skinJSONSkinElement)
 				|| !(skinJSONSkinElement.get("url") instanceof String skinTextureURL)) {
-				logInfo("A skin provider returned no skin texture.");
+				sendMessage(MessageLevel.INFO, "A skin provider returned no skin texture.", true);
 				return null;
 			}
 			return skinTextureURL;
 		} catch (ParseException e) {
-			sendWarningMessage(
-				"A JSON parser error occurred while attempting to parse the skin's JSON data in order to derive "
-					+ "the skinTextureURL. This usually happens when the player does not have a native Mojang skin set at all."
-			);
+			sendMessage(MessageLevel.WARNING, "Skin provider returned invalid texture data.");
 		} catch (IllegalArgumentException e) {
-			sendWarningMessage("A skin provider returned invalid base64 texture data.");
+			sendMessage(MessageLevel.WARNING, "A skin provider returned invalid base64 texture data.");
 		}
 		return null;
 	}
 
 	public String deriveMojangUUIDFromMojangUsername(String mojangUsername) {
 		try {
-			logInfo("Deriving Mojang UUID for the username " + mojangUsername + "...");
+			sendMessage(MessageLevel.INFO, "Deriving Mojang UUID for the username " + mojangUsername + "...", true);
 			String userProfileAPIResponse;
 			try (InputStream response = URI.create(
 				"https://api.mojang.com/users/profiles/minecraft/" + mojangUsername
@@ -588,42 +586,31 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				userProfileAPIResponse = IOUtils.toString(response, StandardCharsets.UTF_8);
 			}
 			if (userProfileAPIResponse.isBlank()) {
-				logInfo("Mojang has no profile for username " + mojangUsername + ".");
+				sendMessage(MessageLevel.INFO, "Mojang has no profile for username " + mojangUsername + ".", true);
 				return null;
 			}
 			JSONObject userProfileJSON = (JSONObject) JSONValue.parseWithException(userProfileAPIResponse);
 			Object id = userProfileJSON == null ? null : userProfileJSON.get("id");
 			if (id == null) {
-				logInfo("Mojang returned no UUID for username " + mojangUsername + ".");
+				sendMessage(MessageLevel.INFO, "Mojang returned no UUID for username " + mojangUsername + ".", true);
 				return null;
 			}
 			String derivedMojangUUID = id.toString();
-			logInfo("Mojang UUID for Mojang username " + mojangUsername + " is " + derivedMojangUUID + "!");
+			sendMessage(MessageLevel.INFO, "Mojang UUID for Mojang username " + mojangUsername + " is " + derivedMojangUUID + "!", true);
 			return derivedMojangUUID;
 		} catch (ParseException e) {
-			sendWarningMessage(
-				"An JSON parser error occurred while attempting to parse the Mojang user profile API response for "
-					+ mojangUsername
-					+ "! This usually happens when the specified username is not a valid Mojang username, or the Mojang API is inaccessible or down."
-			);
+			sendMessage(MessageLevel.WARNING, "Mojang UUID lookup returned an invalid response for " + mojangUsername + ".");
 		} catch (MalformedURLException e) {
-			sendWarningMessage(
-				"An invalid API request URL was somehow derived for " + mojangUsername
-					+ "'s user profile! This should never happen."
-			);
+			sendMessage(MessageLevel.WARNING, "Could not build Mojang UUID lookup URL for " + mojangUsername + ".");
 		} catch (IOException e) {
-			sendWarningMessage(
-				"A network error occurred while attempting to receive a response from the Mojang user profile API "
-					+ "in order to derive the Mojang UUID for the username " + mojangUsername
-					+ "! This usually happens when the specified username is not a valid Mojang username, or the Mojang API is inaccessible or down."
-			);
+			sendMessage(MessageLevel.WARNING, "Mojang UUID lookup failed for " + mojangUsername + " (network/API error).");
 		}
 		return null;
 	}
 
 	public String deriveSkinTextureURLStringFromMojangUUID(String mojangUUID) {
 		try {
-			logInfo("Deriving skinTextureURL for Mojang UUID " + mojangUUID + " via Mojang session API response...");
+			sendMessage(MessageLevel.INFO, "Deriving skinTextureURL for Mojang UUID " + mojangUUID + " via Mojang session API response...", true);
 			String mojangSessionAPIResponse;
 			try (InputStream response = URI.create(
 				"https://sessionserver.mojang.com/session/minecraft/profile/" + mojangUUID
@@ -633,7 +620,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			Object parsedResponse = JSONValue.parseWithException(mojangSessionAPIResponse);
 			if (!(parsedResponse instanceof JSONObject mojangJSONRoot)
 				|| !(mojangJSONRoot.get("properties") instanceof JSONArray properties)) {
-				logInfo("Mojang returned no skin properties for UUID " + mojangUUID + ".");
+				sendMessage(MessageLevel.INFO, "Mojang returned no skin properties for UUID " + mojangUUID + ".", true);
 				return null;
 			}
 			for (Object propertyValue : properties) {
@@ -642,22 +629,16 @@ public class BlueMapSkinSupport extends JavaPlugin {
 					|| !(property.get("value") instanceof String texturesBase64)) {
 					continue;
 				}
-				logInfo("mojangSkinBase64Blob for Mojang UUID " + mojangUUID + " is " + texturesBase64);
+				sendMessage(MessageLevel.INFO, "mojangSkinBase64Blob for Mojang UUID " + mojangUUID + " is " + texturesBase64, true);
 				String skinTextureURL = deriveSkinTextureURLStringFromBase64Blob(texturesBase64);
-				logInfo("Derived skin texture URL for Mojang UUID " + mojangUUID + " is " + skinTextureURL + "!");
+				sendMessage(MessageLevel.INFO, "Derived skin texture URL for Mojang UUID " + mojangUUID + " is " + skinTextureURL + "!", true);
 				return skinTextureURL;
 			}
-			logInfo("Mojang returned no textures property for UUID " + mojangUUID + ".");
+			sendMessage(MessageLevel.INFO, "Mojang returned no textures property for UUID " + mojangUUID + ".", true);
 		} catch (ParseException e) {
-			sendWarningMessage(
-				"A JSON parser error occurred while attempting to parse the Mojang session API response for the "
-					+ "Mojang UUID " + mojangUUID + " in order to derive the skinTextureURL!"
-			);
+			sendMessage(MessageLevel.WARNING, "Mojang session lookup returned an invalid response for UUID " + mojangUUID + ".");
 		} catch (IOException e) {
-			sendWarningMessage(
-				"A network error occurred while attempting to receive a response from the Mojang session API for "
-					+ "the Mojang UUID " + mojangUUID + "!"
-			);
+			sendMessage(MessageLevel.WARNING, "Mojang session lookup failed for UUID " + mojangUUID + " (network/API error).");
 		}
 		return null;
 	}
@@ -666,23 +647,21 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		// BlueMap generates 8x8@1x player head images that composite the head and head2 together.
 		// The stock functionality is replicated 100% exactly here. (Including saving to a 32-bit PNG!)
 		try {
-			logInfo("Processing raw skin for " + skinTextureURL + "...");
+			sendMessage(MessageLevel.INFO, "Processing raw skin for " + skinTextureURL + "...", true);
 			BufferedImage rawSkin = ImageIO.read(URI.create(skinTextureURL).toURL());
-			logInfo("Extracting head1 texture from " + skinTextureURL + "...");
+			sendMessage(MessageLevel.INFO, "Extracting head1 texture from " + skinTextureURL + "...", true);
 			BufferedImage head1 = rawSkin.getSubimage(8, 8, 8, 8);
-			logInfo("Extracting head2 texture from " + skinTextureURL + "...");
+			sendMessage(MessageLevel.INFO, "Extracting head2 texture from " + skinTextureURL + "...", true);
 			BufferedImage head2 = rawSkin.getSubimage(40, 8, 8, 8);
-			logInfo(
-				"Compositing head1+head2 textures into an unified head texture for " + skinTextureURL + "..."
-			);
+			sendMessage(MessageLevel.INFO, "Compositing head1+head2 textures into an unified head texture for " + skinTextureURL + "...", true);
 			BufferedImage composite = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
 			Graphics compositeGraphics = composite.getGraphics();
 			compositeGraphics.drawImage(head1, 0, 0, null);
 			compositeGraphics.drawImage(head2, 0, 0, null);
-			logInfo("Composition of head1+head2 textures completed for " + skinTextureURL + "!");
+			sendMessage(MessageLevel.INFO, "Composition of head1+head2 textures completed for " + skinTextureURL + "!", true);
 			return composite;
 		} catch (IOException e) {
-			sendErrorMessage("A network error occurred while attempting to read the Minecraft skin texture located at " + skinTextureURL + "!");
+			sendMessage(MessageLevel.ERROR, "A network error occurred while attempting to read the Minecraft skin texture located at " + skinTextureURL + "!");
 		}
 		return null;
 	}
@@ -690,19 +669,15 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	public void writeFinalCompositedHeadImageToDiskForPlayerUUID(BufferedImage headImage, String playerUUIDString) {
 		// BlueMap >= 3.8 (BlueMapAPI >= 2.3.0) stores player heads per map rather than in a shared directory.
 		for (BlueMapMap iteratedMap : getBlueMapAPI().getMaps()) {
-			logInfo(
-				"Writing final composited 8x8@1x head+head2 image for player UUID " + playerUUIDString
-					+ " to asset storage directory for map ID " + iteratedMap.getId() + "..."
-			);
+			sendMessage(MessageLevel.INFO, "Writing final composited 8x8@1x head+head2 image for player UUID " + playerUUIDString
+					+ " to asset storage directory for map ID " + iteratedMap.getId() + "...", true);
 			try (OutputStream finalCompositedHeadImage = iteratedMap.getAssetStorage()
 				.writeAsset("playerheads/" + playerUUIDString + ".png")) {
 				ImageIO.write(headImage, "png", finalCompositedHeadImage);
 			} catch (IOException e) {
-				sendErrorMessage(
-					"An I/O error occurred while attempting to write the composited 8x8@1x head+head2 image for "
-						+ "player UUID " + playerUUIDString + "!"
-				);
-				sendErrorMessage("Please make sure that your filesystem permissions are set correctly!");
+				sendMessage(MessageLevel.ERROR, "An I/O error occurred while attempting to write the composited 8x8@1x head+head2 image for "
+						+ "player UUID " + playerUUIDString + "!");
+				sendMessage(MessageLevel.ERROR, "Please make sure that your filesystem permissions are set correctly!");
 			}
 		}
 	}

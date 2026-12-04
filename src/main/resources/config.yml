@@ -8,7 +8,7 @@
 #     Prefix added to command messages. Supports Bukkit color codes using '&'; set it to an empty string to disable it.
 # ---
 # skinProviderFallbackOrder
-#     The order in which custom skin providers are tried when Mojang does not return a usable skin.
+#     The order in which supported skin providers are tried when Mojang API does not return a usable skin.
 #     Supported values are Ely.by, SkinsRestorer, and Geyser. Names are case-insensitive; remove an entry to skip that provider.
 #     Geyser prefers Global Linking, then uses Floodgate's API for connected Bedrock players without a linked Java account.
 #     A converted Bedrock skin must be stored by Geyser's Global API in either case.
@@ -25,4 +25,4 @@ skinProviderFallbackOrder:
   - SkinsRestorer
   - Geyser
 
-prefsRevision: 4
+prefsRevision: 5

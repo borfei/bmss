@@ -13,10 +13,8 @@ public class NativeBukkitEventListeners implements Listener {
 
 	@EventHandler
 	public void onPlayerJoinEvent(PlayerJoinEvent event) {
-		blueMapSkinSupport.sendInfoMessage(
-			event.getPlayer().getName()
-				+ " joined the server! Calling writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback()…"
-		);
+		blueMapSkinSupport.sendMessage(BlueMapSkinSupport.MessageLevel.INFO, event.getPlayer().getName()
+				+ " joined the server! Calling writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback()…");
 		blueMapSkinSupport.writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback(event.getPlayer());
 	}
 }

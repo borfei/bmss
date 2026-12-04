@@ -1,2 +1,2 @@
-# BlueMapSkinSupport messages
-config-reload-success: "&aConfig reload successful."
+configReloadSuccess: "&aConfig reload successful."
+insufficientPermission: "&cYou do not have permission to use this command."
