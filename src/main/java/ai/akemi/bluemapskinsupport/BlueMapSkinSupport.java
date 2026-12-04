@@ -68,22 +68,23 @@ public class BlueMapSkinSupport extends JavaPlugin {
 
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-		if (command.getName().equalsIgnoreCase("bmss:reload")) {
-			if (args.length != 0) {
-				sendCommandMessage(sender, "Usage: /" + label);
-				return true;
-			}
-			return reloadCommand(sender);
-		}
 		if (!command.getName().equalsIgnoreCase("bmss")) {
 			return false;
 		}
 		if (args.length == 0) {
-			sendCommandMessage(sender, "Usage: /" + label + " [subcommand]");
+			sendCommandMessage(sender, "Usage: /" + label + " <subcommand>. Use /" + label + " help for help.");
 			return true;
 		}
 
 		return switch (args[0].toLowerCase(Locale.ROOT)) {
+			case "help" -> {
+				if (args.length != 1) {
+					sendCommandMessage(sender, "Usage: /" + label + " help");
+					yield true;
+				}
+				sendHelp(sender, label);
+				yield true;
+			}
 			case "reload" -> {
 				if (args.length != 1) {
 					sendCommandMessage(sender, "Usage: /" + label + " reload");
@@ -93,10 +94,16 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			}
 			default -> {
 				sendCommandMessage(sender, "Unknown subcommand: " + args[0]);
-				sendCommandMessage(sender, "Usage: /" + label + " [subcommand]");
+				sendCommandMessage(sender, "Usage: /" + label + " <subcommand>. Use /" + label + " help for help.");
 				yield true;
 			}
 		};
+	}
+
+	private void sendHelp(CommandSender sender, String label) {
+		sendCommandMessage(sender, "&eBlueMapSkinSupport commands:");
+		sendCommandMessage(sender, "&f/" + label + " help &7- Show this help");
+		sendCommandMessage(sender, "&f/" + label + " reload &7- Reload configuration (requires bluemapskinsupport.reload)");
 	}
 
 	private boolean reloadCommand(CommandSender sender) {
