@@ -10,8 +10,11 @@ main: ai.akemi.bluemapskinsupport.BlueMapSkinSupport
 database: false
 commands:
   bmss:
-    description: Manage BlueMapSkinSupport.
-    usage: /<command> reload
+    description: Manage BlueMapSkinSupport configuration
+    aliases: [bluemapskinsupport, bmss]
+    usage: /<command> [subcommand]
+  bmss:reload:
+    description: Reload configuration files for BlueMapSkinSupport
 permissions:
   bluemapskinsupport.reload:
     description: Allows reloading BlueMapSkinSupport preferences.
