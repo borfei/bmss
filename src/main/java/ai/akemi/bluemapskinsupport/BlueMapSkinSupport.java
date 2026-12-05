@@ -143,8 +143,12 @@ public class BlueMapSkinSupport extends JavaPlugin {
 	private void sendHelp(CommandSender sender, String label) {
 		sendMessage(MessageLevel.COMMAND, "&eBlueMapSkinSupport commands:", sender);
 		sendMessage(MessageLevel.COMMAND, "&f/" + label + " help &7- Show this help", sender);
-		sendMessage(MessageLevel.COMMAND, "&f/" + label + " reload &7- Reload configuration (requires bluemapskinsupport.reload)", sender);
-		sendMessage(MessageLevel.COMMAND, "&f/" + label + " refresh &7- Fetch heads for all online players (requires bluemapskinsupport.refresh)", sender);
+		if (sender.hasPermission("bluemapskinsupport.reload")) {
+			sendMessage(MessageLevel.COMMAND, "&f/" + label + " reload &7- Reload configuration (requires bluemapskinsupport.reload)", sender);
+		}
+		if (sender.hasPermission("bluemapskinsupport.refresh")) {
+			sendMessage(MessageLevel.COMMAND, "&f/" + label + " refresh &7- Fetch heads for all online players (requires bluemapskinsupport.refresh)", sender);
+		}
 	}
 
 	private boolean reloadCommand(CommandSender sender) {
