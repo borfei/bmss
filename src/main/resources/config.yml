@@ -18,7 +18,7 @@
 
 verboseLogging: false
 
-prefix: "&8[&bBlueMapSkinSupport&8] &r"
+prefix: "&b[BlueMapSkinSupport]&r "
 
 skinProviderFallbackOrder:
   - Ely.by

@@ -231,7 +231,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		}
 
 		// Define default preference values
-		preferences.addDefault("prefix", "&8[&bBlueMapSkinSupport&8] &r");
+		preferences.addDefault("prefix", "&b[BlueMapSkinSupport]&r ");
 		preferences.addDefault("skinProviderFallbackOrder", List.of("Ely.by", "SkinsRestorer", "Geyser"));
 		preferences.addDefault("verboseLogging", false);
 
