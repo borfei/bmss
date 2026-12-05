@@ -105,6 +105,13 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				}
 				yield reloadCommand(sender);
 			}
+			case "refresh" -> {
+				if (args.length != 1) {
+					sendMessage(MessageLevel.COMMAND, "Usage: /" + label + " refresh", sender);
+					yield true;
+				}
+				yield refreshCommand(sender);
+			}
 			default -> {
 				sendMessage(MessageLevel.COMMAND, "Unknown subcommand: " + args[0], sender);
 				sendMessage(MessageLevel.COMMAND, "Usage: /" + label + " <subcommand>. Use /" + label + " help for help.", sender);
@@ -127,6 +134,9 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		if (sender.hasPermission("bluemapskinsupport.reload") && "reload".startsWith(prefix)) {
 			completions.add("reload");
 		}
+		if (sender.hasPermission("bluemapskinsupport.refresh") && "refresh".startsWith(prefix)) {
+			completions.add("refresh");
+		}
 		return completions;
 	}
 
@@ -134,6 +144,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		sendMessage(MessageLevel.COMMAND, "&eBlueMapSkinSupport commands:", sender);
 		sendMessage(MessageLevel.COMMAND, "&f/" + label + " help &7- Show this help", sender);
 		sendMessage(MessageLevel.COMMAND, "&f/" + label + " reload &7- Reload configuration (requires bluemapskinsupport.reload)", sender);
+		sendMessage(MessageLevel.COMMAND, "&f/" + label + " refresh &7- Fetch heads for all online players (requires bluemapskinsupport.refresh)", sender);
 	}
 
 	private boolean reloadCommand(CommandSender sender) {
@@ -146,6 +157,22 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		initialiseMessages();
 		initialisePreferences();
 		sendMessage(MessageLevel.COMMAND, getMessageResource("configReloadSuccess"), sender);
+		return true;
+	}
+
+	private boolean refreshCommand(CommandSender sender) {
+		if (!sender.hasPermission("bluemapskinsupport.refresh")) {
+			sendMessage(MessageLevel.COMMAND, getMessageResource("insufficientPermission"), sender);
+			return true;
+		}
+
+		int playerCount = 0;
+		for (Player player : getServer().getOnlinePlayers()) {
+			writeTrueCompositedPlayerHeadForBukkitPlayerAsynchronousCallback(player);
+			playerCount++;
+		}
+		sendMessage(MessageLevel.COMMAND, "Queued head refresh for " + playerCount + " online "
+				+ (playerCount == 1 ? "player." : "players."), sender);
 		return true;
 	}
 

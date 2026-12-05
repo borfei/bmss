@@ -43,7 +43,7 @@ By default, Mojang username-to-UUID lookup remains the primary source. If it doe
 
 ## Managing preferences
 
-Run `/bmss help` to list available commands. Tab-complete `/bmss` to see the subcommands available to you. After editing `plugins/BlueMapSkinSupport/config.yml`, run `/bmss reload` to reload the plugin's preferences without restarting the server. This command requires the `bluemapskinsupport.reload` permission, which is granted to operators by default. The command prefix is configurable using the `prefix` preference (supports `&` color codes). The reload confirmation is stored in `plugins/BlueMapSkinSupport/messages.yml` and can be customized there.
+Run `/bmss help` to list available commands. Tab-complete `/bmss` to see the subcommands available to you. After editing `plugins/BlueMapSkinSupport/config.yml`, run `/bmss reload` to reload the plugin's preferences without restarting the server. This command requires the `bluemapskinsupport.reload` permission, which is granted to operators by default. Run `/bmss refresh` to force a head fetch for every currently online player; fetching is queued using the same delayed process as player joins. This command requires `bluemapskinsupport.refresh`, also granted to operators by default. The command prefix is configurable using the `prefix` preference (supports `&` color codes). The reload confirmation is stored in `plugins/BlueMapSkinSupport/messages.yml` and can be customized there.
 
 ---
 

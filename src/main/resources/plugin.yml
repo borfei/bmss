@@ -17,6 +17,9 @@ permissions:
   bluemapskinsupport.reload:
     description: Allows reloading BlueMapSkinSupport preferences.
     default: op
+  bluemapskinsupport.refresh:
+    description: Allows refreshing heads for all online players.
+    default: op
 depend:
   - BlueMap
 softdepend:
