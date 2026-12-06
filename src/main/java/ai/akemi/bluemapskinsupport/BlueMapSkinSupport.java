@@ -66,7 +66,7 @@ public class BlueMapSkinSupport extends JavaPlugin {
 
 	private FileConfiguration preferences;
 	private FileConfiguration messages;
-	private List<String> skinProviderFallbackOrder = List.of();
+	private List<String> skinProviders = List.of();
 
 	private SkinsRestorer skinsRestorerAPI;
 	private BlueMapAPI blueMapAPI;
@@ -263,21 +263,30 @@ public class BlueMapSkinSupport extends JavaPlugin {
 
 		// Define default preference values
 		preferences.addDefault("prefix", "&b[BlueMapSkinSupport]&r ");
-		preferences.addDefault("skinProviderFallbackOrder", List.of("Ely.by", "SkinsRestorer", "Geyser"));
+		preferences.addDefault("skinProviders", List.of("SkinsRestorer", "Mojang", "Ely.by", "Geyser"));
 		preferences.addDefault("verboseLogging", false);
+
+		if (!preferences.isSet("skinProviders") && preferences.isSet("skinProviderFallbackOrder")) {
+			preferences.set("skinProviders", preferences.get("skinProviderFallbackOrder"));
+		}
 
 		// Configure preference writer
 		preferences.options().copyHeader(true);
 		preferences.options().copyDefaults(true);
-		skinProviderFallbackOrder = readSkinProviderFallbackOrder();
+		if (preferences.getStringList("skinProviders")
+				.equals(List.of("Ely.by", "SkinsRestorer", "Geyser"))) {
+			preferences.set("skinProviders", List.of("SkinsRestorer", "Mojang", "Ely.by", "Geyser"));
+		}
+		skinProviders = readSkinProviders();
 
 		// Remove deprecated preference keys
 		preferences.set("webroot", null);
 		preferences.set("alsoWriteToLegacyUnifiedDirectory", null);
 		preferences.set("alwaysUseCustomSkinProviderPluginForSkinLookup", null);
 		preferences.set("alwaysUseSkinsRestorerForSkinLookup", null);
+		preferences.set("skinProviderFallbackOrder", null);
 		// Set internal preferences file format revision number
-		preferences.set("prefsRevision", 5);
+		preferences.set("prefsRevision", 6);
 
 		// Write preferences to disk
 		saveConfig();
@@ -292,32 +301,36 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		messages = YamlConfiguration.loadConfiguration(messagesFile);
 	}
 
-	private List<String> readSkinProviderFallbackOrder() {
-		List<?> configuredProviders = preferences.getList("skinProviderFallbackOrder");
+	private List<String> readSkinProviders() {
+		List<?> configuredProviders = preferences.getList("skinProviders");
 		if (configuredProviders == null) {
-			sendMessage(MessageLevel.WARNING, "skinProviderFallbackOrder must be a YAML list; no fallback providers will be used.");
-			return List.of();
+			sendMessage(MessageLevel.WARNING, "skinProviders must be a YAML list; only Mojang will be used.");
+			return List.of("mojang");
 		}
 
 		List<String> providerOrder = new ArrayList<>();
 		Set<String> seenProviders = new HashSet<>();
 		for (Object configuredProvider : configuredProviders) {
 			if (!(configuredProvider instanceof String providerName) || providerName.isBlank()) {
-				sendMessage(MessageLevel.WARNING, "Ignoring an empty or non-string entry in skinProviderFallbackOrder.");
+				sendMessage(MessageLevel.WARNING, "Ignoring an empty or non-string entry in skinProviders.");
 				continue;
 			}
 
 			String provider = providerName.trim().toLowerCase(Locale.ROOT);
-			if (!provider.equals("ely.by") && !provider.equals("skinsrestorer") && !provider.equals("geyser")) {
+			if (!provider.equals("ely.by") && !provider.equals("skinsrestorer")
+					&& !provider.equals("mojang") && !provider.equals("geyser")) {
 				sendMessage(MessageLevel.WARNING, "Ignoring unsupported skin provider '" + providerName
-						+ "' in skinProviderFallbackOrder. Supported providers: Ely.by, SkinsRestorer, Geyser");
+						+ "' in skinProviders. Supported providers: SkinsRestorer, Mojang, Ely.by, Geyser");
 				continue;
 			}
 			if (!seenProviders.add(provider)) {
-				sendMessage(MessageLevel.WARNING, "Ignoring duplicate skin provider '" + providerName + "' in skinProviderFallbackOrder.");
+				sendMessage(MessageLevel.WARNING, "Ignoring duplicate skin provider '" + providerName + "' in skinProviders.");
 				continue;
 			}
 			providerOrder.add(provider);
+		}
+		if (!seenProviders.contains("mojang")) {
+			providerOrder.add("mojang");
 		}
 		return List.copyOf(providerOrder);
 	}
@@ -336,34 +349,21 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				playerUUIDString = playerUUID.toString();
 			} catch (NullPointerException e) {
 				sendMessage(MessageLevel.ERROR, "targetPlayer is null! This usually happens when a player joins and leaves quickly within "
-						+ "120 ticks (~6 seconds at 20 TPS).");
+						+ "120 ticks (~6 seconds at 20 TPS).", true);
 				return;
 			}
 
 			if (getServer().getPlayer(playerUUID) == null) {
 				sendMessage(MessageLevel.ERROR, "Underlying true Player for targetPlayer is null! This usually happens when a player joins and "
-						+ "leaves quickly within 120 ticks (~6 seconds at 20 TPS).");
+						+ "leaves quickly within 120 ticks (~6 seconds at 20 TPS).", true);
 				return;
 			}
 
-			sendMessage(MessageLevel.INFO, "Trying configured custom skin providers for " + targetPlayer.getName()
-					+ " in order: " + String.join(", ", skinProviderFallbackOrder), true);
-			String skinTextureURL = deriveSkinTextureURLStringFromCustomProviders(targetPlayer, playerUUID);
+			sendMessage(MessageLevel.INFO, "Trying skin providers for " + targetPlayer.getName()
+					+ " in order: " + String.join(", ", skinProviders), true);
+			String skinTextureURL = deriveSkinTextureURLStringFromProviders(targetPlayer, playerUUID);
 			if (skinTextureURL == null) {
-				sendMessage(MessageLevel.INFO, "No configured custom provider skin found for " + targetPlayer.getName()
-						+ "; trying Mojang API last.", true);
-				sendMessage(MessageLevel.INFO, "Using " + targetPlayer.getName() + "'s native Mojang UUID to derive their true skin.", true);
-				String effectiveDerivedUUID = deriveMojangUUIDFromMojangUsername(targetPlayer.getName());
-				if (effectiveDerivedUUID != null) {
-					sendMessage(MessageLevel.INFO, "Native Mojang UUID for " + targetPlayer.getName() + " is " + effectiveDerivedUUID + "!", true);
-					sendMessage(MessageLevel.INFO, "Processing true composited 8x8@1x head+head2 image for " + targetPlayer.getName()
-							+ " with player UUID " + playerUUIDString + " using effective derived Mojang UUID "
-							+ effectiveDerivedUUID + "...", true);
-					skinTextureURL = deriveSkinTextureURLStringFromMojangUUID(effectiveDerivedUUID);
-				}
-			}
-			if (skinTextureURL == null) {
-				sendMessage(MessageLevel.WARNING, "No custom provider or Mojang API skin could be found for " + targetPlayer.getName());
+				sendMessage(MessageLevel.WARNING, "No skin from any configured provider could be found for " + targetPlayer.getName());
 				return;
 			}
 			BufferedImage headImage =
@@ -374,11 +374,12 @@ public class BlueMapSkinSupport extends JavaPlugin {
 		}, 120);
 	}
 
-	private String deriveSkinTextureURLStringFromCustomProviders(Player targetPlayer, UUID playerUUID) {
-		for (String provider : skinProviderFallbackOrder) {
+	private String deriveSkinTextureURLStringFromProviders(Player targetPlayer, UUID playerUUID) {
+		for (String provider : skinProviders) {
 			String skinTextureURL = switch (provider) {
-				case "ely.by" -> deriveSkinTextureURLStringFromElyByUsername(targetPlayer.getName());
 				case "skinsrestorer" -> deriveSkinTextureURLStringFromSkinsRestorer(targetPlayer, playerUUID);
+				case "mojang" -> deriveSkinTextureURLStringFromMojangUsername(targetPlayer.getName());
+				case "ely.by" -> deriveSkinTextureURLStringFromElyByUsername(targetPlayer.getName());
 				case "geyser" -> deriveSkinTextureURLStringFromGeyser(targetPlayer, playerUUID);
 				default -> null;
 			};
@@ -388,6 +389,14 @@ public class BlueMapSkinSupport extends JavaPlugin {
 			}
 		}
 		return null;
+	}
+
+	private String deriveSkinTextureURLStringFromMojangUsername(String username) {
+		String mojangUUID = deriveMojangUUIDFromMojangUsername(username);
+		if (mojangUUID == null) {
+			return null;
+		}
+		return deriveSkinTextureURLStringFromMojangUUID(mojangUUID);
 	}
 
 	private String deriveSkinTextureURLStringFromGeyser(Player targetPlayer, UUID playerUUID) {

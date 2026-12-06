@@ -7,10 +7,10 @@
 # prefix
 #     Prefix added to command messages. Supports Bukkit color codes using '&'; set it to an empty string to disable it.
 # ---
-# skinProviderFallbackOrder
-#     The order in which supported custom skin providers are tried before Mojang API.
-#     Supported values are Ely.by, SkinsRestorer, and Geyser. Names are case-insensitive; remove an entry to skip that provider.
-#     Mojang API is always tried last if no configured custom provider returns a usable skin.
+# skinProviders
+#     The order in which skin providers are tried. Names are case-insensitive.
+#     Supported values are SkinsRestorer, Mojang, Ely.by, and Geyser. Remove a custom provider to skip it.
+#     If Mojang is omitted, it is tried last. Mojang cannot be disabled.
 #     Geyser prefers Global Linking, then uses Floodgate's API for connected Bedrock players without a linked Java account.
 #     A converted Bedrock skin must be stored by Geyser's Global API in either case.
 # ---
@@ -21,9 +21,10 @@ verboseLogging: false
 
 prefix: "&b[BlueMapSkinSupport]&r "
 
-skinProviderFallbackOrder:
-  - Ely.by
+skinProviders:
   - SkinsRestorer
+  - Mojang
+  - Ely.by
   - Geyser
 
-prefsRevision: 5
+prefsRevision: 6
