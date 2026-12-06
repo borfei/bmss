@@ -10,12 +10,12 @@ main: ai.akemi.bluemapskinsupport.BlueMapSkinSupport
 database: false
 commands:
   bmss:
-    description: "Manage BlueMapSkinSupport; use /bmss help for available subcommands"
+    description: "Manage BlueMapSkinSupport"
     aliases: [bluemapskinsupport, bmss]
     usage: /<command> <subcommand>
 permissions:
   bluemapskinsupport.reload:
-    description: Allows reloading BlueMapSkinSupport preferences.
+    description: Allows reloading BlueMapSkinSupport configuration.
     default: op
   bluemapskinsupport.refresh:
     description: Allows refreshing heads for all online players.

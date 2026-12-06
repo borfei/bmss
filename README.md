@@ -4,19 +4,18 @@
 
 Adds support to BlueMap for acquiring skins from custom skin provider plugins, as well as offline-mode servers.
 
-## Table of Contents
+## Table of Contents <!-- omit from toc -->
 
-- [Table of Contents](#table-of-contents)
 - [What is this?](#what-is-this)
 - [Supported custom skin providers](#supported-custom-skin-providers)
-- [Managing preferences](#managing-preferences)
+- [Commands](#commands)
 - [Installation](#installation)
-	- [Prerequisites](#prerequisites)
-	- [Installation](#installation-1)
+  - [Requirements](#requirements)
+  - [Usage](#usage)
 - [How do I build/compile this?](#how-do-i-buildcompile-this)
-	- [Prerequisites](#prerequisites-1)
-	- [Building (IntelliJ IDEA)](#building-intellij-idea)
-	- [Building (CLI)](#building-cli)
+  - [Prerequsites](#prerequsites)
+  - [Building (IntelliJ IDEA)](#building-intellij-idea)
+  - [Building (CLI)](#building-cli)
 - [Links](#links)
 - [License](#license)
 
@@ -42,29 +41,35 @@ Skin providers are tried in the order set by `skinProviders` in `config.yml` (Sk
 
 ---
 
-## Managing preferences
+## Commands
 
-Run `/bmss help` to list available commands. Tab-complete `/bmss` to see the subcommands available to you. After editing `plugins/BlueMapSkinSupport/config.yml`, run `/bmss reload` to reload the plugin's preferences without restarting the server. This command requires the `bluemapskinsupport.reload` permission, which is granted to operators by default. Run `/bmss refresh` to force a head fetch for every currently online player; fetching is queued using the same delayed process as player joins. This command requires `bluemapskinsupport.refresh`, also granted to operators by default. The command prefix is configurable using the `prefix` preference (supports `&` color codes). The reload confirmation is stored in `plugins/BlueMapSkinSupport/messages.yml` and can be customized there.
+| Command         | Description               | Permission                   |
+| --------------- | ------------------------- | ---------------------------- |
+| `/bmss`         | Manage BlueMapSkinSupport | None                         |
+| `/bmss help`    | Show this help            | None                         |
+| `/bmss reload`  | Reload configuration      | `bluemapskinsupport.reload`  |
+| `/bmss refresh` | Refresh all player heads  | `bluemapskinsupport.refresh` |
 
 ---
 
 ## Installation
 
-### Prerequisites
+### Requirements
 
-* [Paper](https://papermc.io/downloads) (recommended) / [Spigot](https://spigotmc.org/wiki/buildtools) / [CraftBukkit](https://spigotmc.org/wiki/buildtools/#compile-craftbukkit) for Minecraft 1.8 or higher
-  * This should also work with any other Minecraft server software capable of loading Bukkit plugins.
-  * If you are using [Waterfall](https://papermc.io/downloads#Waterfall) / [BungeeCord](https://spigotmc.org/wiki/bungeecord-installation), you will need to install this plugin on each individual backend Minecraft server.
-* Java 25 LTS or newer to run this plugin
-* [BlueMap 3.8 or higher](https://github.com/BlueMap-Minecraft/BlueMap/releases) (※ BlueMapAPI 2.3.0 or higher)
-  * Support technically exists for versions all the way down to BlueMap 2.1 (API 2.0.0) if you have some reason you want to use such an old version of BlueMap. A minor source code modification (documented in the code itself) is required to facilitate this.
-* Optionally, one of the supported custom skin provider plugins listed above
+- [Paper](https://papermc.io/downloads) (recommended) / [Spigot](https://spigotmc.org/wiki/buildtools) / [CraftBukkit](https://spigotmc.org/wiki/buildtools/#compile-craftbukkit) for Minecraft 1.8 or higher
+  - This should also work with any other Minecraft server software capable of loading Bukkit plugins.
+  - If you are using [Waterfall](https://papermc.io/downloads#Waterfall) / [BungeeCord](https://spigotmc.org/wiki/bungeecord-installation), you will need to install this plugin on each individual backend Minecraft server.
+- Java 25 LTS or newer to run this plugin
+- [BlueMap 3.8 or higher](https://github.com/BlueMap-Minecraft/BlueMap/releases) (BlueMapAPI 2.3.0 or higher)
+  - Support technically exists for versions all the way down to BlueMap 2.1 (API 2.0.0) if you have some reason you want to use such an old version of BlueMap. A minor source code modification (documented in the code itself) is required to facilitate this.
+- Optionally, one of the supported custom skin provider plugins listed above
 
-### Installation
+### Usage
+
 1. Completely shut down your Minecraft server using `/stop`.
 2. Download the latest *.jar file from the [GitHub releases page](https://github.com/borfei/bmss/releases).
 3. Copy the *.jar file to your `/plugins/` directory.
-4. If you want, you can change how BlueMapSkinSupport behaves by modifying its configuration file located at `/plugins/BlueMapSkinSupport/config.yml`. (※ For reference, [here are the default contents of `config.yml`](src/main/resources/config.yml).)
+4. If you want, you can change how BlueMapSkinSupport behaves by modifying its configuration file located at `/plugins/BlueMapSkinSupport/config.yml`.
 5. Edit BlueMap's `plugin.conf` file and disable its built-in skin downloader to prevent it from overwriting BMSS-generated skins.
 6. Start your server and enjoy having the correct player heads appear on BlueMap's web UI!
 
@@ -72,25 +77,28 @@ Run `/bmss help` to list available commands. Tab-complete `/bmss` to see the sub
 
 ## How do I build/compile this?
 
-### Prerequisites
-* [IntelliJ IDEA](https://jetbrains.com/idea/download) (Community Edition is free!)
-* If you're experienced enough with the CLI, you can just simply use the Maven CLI directly
-  * `brew install maven` on macOS (requires [Homebrew](https://brew.sh/) to be installed)
-  * `sudo apt install maven` on Debian-based Linux distributions
-  * Follow the instructions [here](https://maven.apache.org/install.html) if you use Windows. (Honestly, I'd recommend just using IntelliJ IDEA if you're on Windows.)
-* [Adoptium Temurin 25 LTS OpenJDK + HotSpot JVM](https://adoptium.net/temurin/releases/?version=25) (or another JDK 25+ distribution)
-  * Adoptium is the new name for AdoptOpenJDK.
+### Prerequsites
+
+- [IntelliJ IDEA](https://jetbrains.com/idea/download) (Community Edition is free!)
+- If you're experienced enough with the CLI, you can just simply use the Maven CLI directly
+  - `brew install maven` on macOS (requires [Homebrew](https://brew.sh/) to be installed)
+  - `sudo apt install maven` on Debian-based Linux distributions
+  - Follow [Maven's installation instructions](https://maven.apache.org/install.html) if you use Windows.
+- [Adoptium Temurin 25 LTS OpenJDK + HotSpot JVM](https://adoptium.net/temurin/releases/?version=25) (or another JDK 25+ distribution)
+  - Adoptium is the new name for AdoptOpenJDK.
 
 ### Building (IntelliJ IDEA)
+
 1. Clone the Git repository by running `git clone https://github.com/borfei/bmss.git` in a Terminal instance, or use a Git frontend like [SourceTree](https://sourcetreeapp.com/).
 2. Open the cloned project directory in IntelliJ IDEA.
 3. Click on the Maven panel on the right side and go to "Lifecycle", then double-click on `package`.
 4. You will find your newly-built JAR in the `/target/` folder.
 
 ### Building (CLI)
+
 ```shell
 git clone https://github.com/borfei/bmss.git
-cd BlueMapSkinSupport
+cd bmss
 mvn package
 ```
 
@@ -100,8 +108,8 @@ You will then find your newly-built JAR in the `/target/` folder.
 
 ## Links
 
-* [GitHub Repository](https://github.com/borfei/bmss)
-* [Original Project Page](https://github.com/akemin-dayo/BlueMapSkinSupport)
+- [GitHub Repository](https://github.com/borfei/bmss)
+- [Original Project Page](https://github.com/akemin-dayo/BlueMapSkinSupport)
 
 ---
 
