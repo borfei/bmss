@@ -4,7 +4,7 @@
 
 	<groupId>ai.akemi</groupId>
 	<artifactId>BlueMapSkinSupport</artifactId>
-	<version>4.8</version>
+	<version>4.9</version>
 
 	<properties>
 		<maven.compiler.release>25</maven.compiler.release>
