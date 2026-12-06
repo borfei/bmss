@@ -4,14 +4,15 @@
 
 Adds support to BlueMap for acquiring skins from custom skin provider plugins, as well as offline-mode servers.
 
-### Table of Contents
+## Table of Contents
 
+- [Table of Contents](#table-of-contents)
 - [What is this?](#what-is-this)
 - [Supported custom skin providers](#supported-custom-skin-providers)
 - [Managing preferences](#managing-preferences)
-- [How do I install this on my Minecraft server?](#how-do-i-install-this-on-my-minecraft-server)
+- [Installation](#installation)
 	- [Prerequisites](#prerequisites)
-	- [Installation](#installation)
+	- [Installation](#installation-1)
 - [How do I build/compile this?](#how-do-i-buildcompile-this)
 	- [Prerequisites](#prerequisites-1)
 	- [Building (IntelliJ IDEA)](#building-intellij-idea)
@@ -31,11 +32,11 @@ Player heads are generated in the exact same way as BlueMap's native player head
 
 ## Supported custom skin providers
 
-* [Ely.by Skins System](https://docs.ely.by/en/skins-system.html)
-* [SkinsRestorer 15.x and higher, or 14.x (※ minimum 14.1)](https://github.com/SkinsRestorer/SkinsRestorer/releases) (※ recommended)
-* [Geyser](https://geysermc.org/) via [Global Linking](https://geysermc.org/wiki/floodgate/linking/) or the [Floodgate API](https://geysermc.org/wiki/floodgate/api/) (the Global API provides converted skins)
+- [Ely.by Skins System](https://docs.ely.by/en/skins-system.html)
+- [SkinsRestorer 15.x and higher, or 14.x (minimum 14.1)](https://github.com/SkinsRestorer/SkinsRestorer/releases)
+- [Geyser](https://geysermc.org/) via [Global Linking](https://geysermc.org/wiki/floodgate/linking/) or the [Floodgate API](https://geysermc.org/wiki/floodgate/api/) (the Global API provides converted skins)
 
-※ The use of these plugins is _not_ required — BlueMapSkinSupport will work even without them, if you have some reason to want to do so.
+The use of these plugins is _not_ required — BlueMapSkinSupport will work even without them, if you have some reason to want to do so.
 
 Configured custom skin providers are tried before Mojang, in the order set by `skinProviderFallbackOrder` in `config.yml` (Ely.by, SkinsRestorer, then Geyser by default). Mojang is tried last only if no configured provider returns a usable skin. Within the Geyser provider, linked accounts are checked first; if no linked skin is available, Floodgate's API is used to look up the connected Bedrock player's XUID. A converted Bedrock skin must be available through Geyser's Global API.
 
@@ -47,15 +48,16 @@ Run `/bmss help` to list available commands. Tab-complete `/bmss` to see the sub
 
 ---
 
-## How do I install this on my Minecraft server?
+## Installation
 
 ### Prerequisites
-* [Paper](https://papermc.io/downloads) (※ recommended) / [Spigot](https://spigotmc.org/wiki/buildtools) / [CraftBukkit](https://spigotmc.org/wiki/buildtools/#compile-craftbukkit) for Minecraft 1.8 or higher
-	* This should also work with any other Minecraft server software capable of loading Bukkit plugins.
-	* If you are using [Waterfall](https://papermc.io/downloads#Waterfall) / [BungeeCord](https://spigotmc.org/wiki/bungeecord-installation), you will need to install this plugin on each individual backend Minecraft server.
+
+* [Paper](https://papermc.io/downloads) (recommended) / [Spigot](https://spigotmc.org/wiki/buildtools) / [CraftBukkit](https://spigotmc.org/wiki/buildtools/#compile-craftbukkit) for Minecraft 1.8 or higher
+  * This should also work with any other Minecraft server software capable of loading Bukkit plugins.
+  * If you are using [Waterfall](https://papermc.io/downloads#Waterfall) / [BungeeCord](https://spigotmc.org/wiki/bungeecord-installation), you will need to install this plugin on each individual backend Minecraft server.
 * Java 25 LTS or newer to run this plugin
 * [BlueMap 3.8 or higher](https://github.com/BlueMap-Minecraft/BlueMap/releases) (※ BlueMapAPI 2.3.0 or higher)
-	* Support technically exists for versions all the way down to BlueMap 2.1 (API 2.0.0) if you have some reason you want to use such an old version of BlueMap. A minor source code modification (documented in the code itself) is required to facilitate this.
+  * Support technically exists for versions all the way down to BlueMap 2.1 (API 2.0.0) if you have some reason you want to use such an old version of BlueMap. A minor source code modification (documented in the code itself) is required to facilitate this.
 * Optionally, one of the supported custom skin provider plugins listed above
 
 ### Installation
@@ -73,11 +75,11 @@ Run `/bmss help` to list available commands. Tab-complete `/bmss` to see the sub
 ### Prerequisites
 * [IntelliJ IDEA](https://jetbrains.com/idea/download) (Community Edition is free!)
 * If you're experienced enough with the CLI, you can just simply use the Maven CLI directly
-	* `brew install maven` on macOS (requires [Homebrew](https://brew.sh/) to be installed)
-	* `sudo apt install maven` on Debian-based Linux distributions
-	* Follow the instructions [here](https://maven.apache.org/install.html) if you use Windows. (Honestly, I'd recommend just using IntelliJ IDEA if you're on Windows.)
+  * `brew install maven` on macOS (requires [Homebrew](https://brew.sh/) to be installed)
+  * `sudo apt install maven` on Debian-based Linux distributions
+  * Follow the instructions [here](https://maven.apache.org/install.html) if you use Windows. (Honestly, I'd recommend just using IntelliJ IDEA if you're on Windows.)
 * [Adoptium Temurin 25 LTS OpenJDK + HotSpot JVM](https://adoptium.net/temurin/releases/?version=25) (or another JDK 25+ distribution)
-	* Adoptium is the new name for AdoptOpenJDK.
+  * Adoptium is the new name for AdoptOpenJDK.
 
 ### Building (IntelliJ IDEA)
 1. Clone the Git repository by running `git clone https://github.com/akemin-dayo/BlueMapSkinSupport.git` in a Terminal instance, or use a Git frontend like [SourceTree](https://sourcetreeapp.com/).
