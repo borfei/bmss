@@ -1,6 +1,6 @@
-<p align="center"><img src="https://github.com/borfei/bmss/raw/master/BlueMapSkinSupport.png" alt="BlueMapSkinSupport icon" width="128"></p>
-
 # BlueMapSkinSupport <!-- omit from toc -->
+
+![BlueMapSkinSupport icon](BlueMapSkinSupport-64x64.png)
 
 Adds support to BlueMap for acquiring skins from custom skin provider plugins, as well as offline-mode servers.
 
