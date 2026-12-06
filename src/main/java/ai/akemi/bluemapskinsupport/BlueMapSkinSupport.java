@@ -346,25 +346,24 @@ public class BlueMapSkinSupport extends JavaPlugin {
 				return;
 			}
 
-			sendMessage(MessageLevel.INFO, "Attempting to derive " + targetPlayer.getName() + "'s skin using Mojang first.", true);
-			sendMessage(MessageLevel.INFO, "Using " + targetPlayer.getName() + "'s native Mojang UUID to derive their true skin.", true);
-			String effectiveDerivedUUID = deriveMojangUUIDFromMojangUsername(targetPlayer.getName());
-			String skinTextureURL = null;
-			if (effectiveDerivedUUID != null) {
-				sendMessage(MessageLevel.INFO, "Native Mojang UUID for " + targetPlayer.getName() + " is " + effectiveDerivedUUID + "!", true);
-				sendMessage(MessageLevel.INFO, "Processing true composited 8x8@1x head+head2 image for " + targetPlayer.getName()
-						+ " with player UUID " + playerUUIDString + " using effective derived Mojang UUID "
-						+ effectiveDerivedUUID + "...", true);
-				skinTextureURL = deriveSkinTextureURLStringFromMojangUUID(effectiveDerivedUUID);
+			sendMessage(MessageLevel.INFO, "Trying configured custom skin providers for " + targetPlayer.getName()
+					+ " in order: " + String.join(", ", skinProviderFallbackOrder), true);
+			String skinTextureURL = deriveSkinTextureURLStringFromCustomProviders(targetPlayer, playerUUID);
+			if (skinTextureURL == null) {
+				sendMessage(MessageLevel.INFO, "No configured custom provider skin found for " + targetPlayer.getName()
+						+ "; trying Mojang API last.", true);
+				sendMessage(MessageLevel.INFO, "Using " + targetPlayer.getName() + "'s native Mojang UUID to derive their true skin.", true);
+				String effectiveDerivedUUID = deriveMojangUUIDFromMojangUsername(targetPlayer.getName());
+				if (effectiveDerivedUUID != null) {
+					sendMessage(MessageLevel.INFO, "Native Mojang UUID for " + targetPlayer.getName() + " is " + effectiveDerivedUUID + "!", true);
+					sendMessage(MessageLevel.INFO, "Processing true composited 8x8@1x head+head2 image for " + targetPlayer.getName()
+							+ " with player UUID " + playerUUIDString + " using effective derived Mojang UUID "
+							+ effectiveDerivedUUID + "...", true);
+					skinTextureURL = deriveSkinTextureURLStringFromMojangUUID(effectiveDerivedUUID);
+				}
 			}
 			if (skinTextureURL == null) {
-				sendMessage(MessageLevel.INFO, "Mojang did not provide a skin for " + targetPlayer.getName()
-						+ "; trying configured fallback providers in order: "
-						+ String.join(", ", skinProviderFallbackOrder), true);
-				skinTextureURL = deriveSkinTextureURLStringFromCustomProviders(targetPlayer, playerUUID);
-			}
-			if (skinTextureURL == null) {
-				sendMessage(MessageLevel.WARNING, "No Mojang or fallback provider skin could be found for " + targetPlayer.getName());
+				sendMessage(MessageLevel.WARNING, "No custom provider or Mojang API skin could be found for " + targetPlayer.getName());
 				return;
 			}
 			BufferedImage headImage =

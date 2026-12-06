@@ -37,7 +37,7 @@ Player heads are generated in the exact same way as BlueMap's native player head
 
 ※ The use of these plugins is _not_ required — BlueMapSkinSupport will work even without them, if you have some reason to want to do so.
 
-By default, Mojang username-to-UUID lookup remains the primary source. If it does not return a usable skin, fallback providers are tried in the order configured by `skinProviderFallbackOrder` in `config.yml` (Ely.by, SkinsRestorer, then Geyser by default). Within the Geyser fallback, linked accounts are checked first; if no linked skin is available, Floodgate's API is used to look up the connected Bedrock player's XUID. A converted Bedrock skin must be available through Geyser's Global API.
+Configured custom skin providers are tried before Mojang, in the order set by `skinProviderFallbackOrder` in `config.yml` (Ely.by, SkinsRestorer, then Geyser by default). Mojang is tried last only if no configured provider returns a usable skin. Within the Geyser provider, linked accounts are checked first; if no linked skin is available, Floodgate's API is used to look up the connected Bedrock player's XUID. A converted Bedrock skin must be available through Geyser's Global API.
 
 ---
 
