@@ -62,7 +62,7 @@ Run `/bmss help` to list available commands. Tab-complete `/bmss` to see the sub
 
 ### Installation
 1. Completely shut down your Minecraft server using `/stop`.
-2. Download the latest *.jar file from the [GitHub releases page](https://github.com/akemin-dayo/BlueMapSkinSupport/releases).
+2. Download the latest *.jar file from the [GitHub releases page](https://github.com/borfei/bmss/releases).
 3. Copy the *.jar file to your `/plugins/` directory.
 4. If you want, you can change how BlueMapSkinSupport behaves by modifying its configuration file located at `/plugins/BlueMapSkinSupport/config.yml`. (※ For reference, [here are the default contents of `config.yml`](src/main/resources/config.yml).)
 5. Edit BlueMap's `plugin.conf` file and disable its built-in skin downloader to prevent it from overwriting BMSS-generated skins.
@@ -82,14 +82,14 @@ Run `/bmss help` to list available commands. Tab-complete `/bmss` to see the sub
   * Adoptium is the new name for AdoptOpenJDK.
 
 ### Building (IntelliJ IDEA)
-1. Clone the Git repository by running `git clone https://github.com/akemin-dayo/BlueMapSkinSupport.git` in a Terminal instance, or use a Git frontend like [SourceTree](https://sourcetreeapp.com/).
+1. Clone the Git repository by running `git clone https://github.com/borfei/bmss.git` in a Terminal instance, or use a Git frontend like [SourceTree](https://sourcetreeapp.com/).
 2. Open the cloned project directory in IntelliJ IDEA.
 3. Click on the Maven panel on the right side and go to "Lifecycle", then double-click on `package`.
 4. You will find your newly-built JAR in the `/target/` folder.
 
 ### Building (CLI)
 ```shell
-git clone https://github.com/akemin-dayo/BlueMapSkinSupport.git
+git clone https://github.com/borfei/bmss.git
 cd BlueMapSkinSupport
 mvn package
 ```
@@ -100,9 +100,8 @@ You will then find your newly-built JAR in the `/target/` folder.
 
 ## Links
 
-* [GitHub Repository](https://github.com/akemin-dayo/BlueMapSkinSupport)
-* [SpigotMC Resource Page](https://spigotmc.org/resources/bluemapskinsupport.91486)
-* [BukkitDev Project Page](https://dev.bukkit.org/projects/bluemapskinsupport)
+* [GitHub Repository](https://github.com/borfei/bmss)
+* [Original Project Page](https://github.com/akemin-dayo/BlueMapSkinSupport)
 
 ---
 
